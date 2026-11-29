@@ -708,7 +708,7 @@ class Plugin:
     async def execute_gog_uninstall(self, account_id: str, product_id: str, token: str):
         return await asyncio.to_thread(
             _load_gog_uninstall().execute, _load_gog_install(), _load_gog(),
-            account_id, product_id, token)
+            account_id, product_id, token, _load_steam_cancel_cleanup(), _load_nonsteam_size())
 
     async def get_gog_install_status(self, account_id: str, product_id: str):
         return _load_gog_install().snapshot(account_id, product_id)

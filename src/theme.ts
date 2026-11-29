@@ -3508,4 +3508,10 @@ html:has(.gl-root.gl-own-status-only) #header {
 .gl-gog-uninstall-warning {color:#e5b871;display:flex;align-items:start;gap:6px;font-size:12px;}
 .gl-gog-uninstall .gl-gog-uninstall-confirm {background:#51282e;color:#ffc4cb;border-color:#b16c77;}
 .gl-gog-uninstall .gl-gog-dialog-error {white-space:pre-wrap;overflow-wrap:anywhere;}
+
+.gl-gog-uninstall .gl-gog-dialog-actions {display:flex;flex-direction:row;justify-content:flex-end;gap:10px;}
+.gl-gog-uninstall .gl-gog-dialog-actions > :is(.gl-gog-dialog-cancel,.gl-gog-dialog-confirm) {outline:none!important;box-shadow:none!important;}
+.gl-gog-uninstall .gl-gog-dialog-actions > .gl-uninstall-focused {outline:2px solid #d8f4ff!important;outline-offset:-2px!important;}
+.gl-gog-uninstall .gl-gog-uninstall-list {max-height:40vh;}
+.gl-gog-uninstall .gl-gog-uninstall-path {flex-shrink:0;}
 `;

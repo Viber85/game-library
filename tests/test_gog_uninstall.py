@@ -63,8 +63,13 @@ class GogUninstallTests(unittest.TestCase):
         live=[{"app_id":s["app_id"],"exe":s["exe"],"options":""} for s in plan.get("shortcuts",[])]
         return cleanup.begin(installer,launch,self.gog,self.steam_helper,size,self.account,self.product,token,live)
 
-    def execute(self,token):
-        return cleanup.execute(installer,self.gog,self.account,self.product,token)
+    def execute(self,token,remove_shortcuts=True):
+        # Simulate Steam persisting native shortcut removal before filesystem cleanup.
+        if remove_shortcuts:
+            vdf=self.steam/"userdata"/self.account/"config/shortcuts.vdf"
+            if vdf.exists():
+                vdf.write_bytes(b"\x00shortcuts\x00\x08\x08")
+        return cleanup.execute(installer,self.gog,self.account,self.product,token,self.steam_helper,size)
 
     def registered(self,game,appid=0x80000001,options=""):
         reg,_,_=launch._registry_path(installer,game,self.account,self.product)
@@ -266,3 +271,27 @@ class GogUninstallTests(unittest.TestCase):
         proc.mkdir()
         (proc/"environ").write_bytes(b"SteamAppId=2147483649\0")
         self.assertTrue(cleanup._process_matches(proc,[b"/game"],{b"2147483649"}))
+
+    def test_disk_only_shortcut_requires_verified_disk_record(self):
+        game=self.game("Owned")
+        appid=self.registered(game)
+        plan=self.prepare()
+        self.assertTrue(plan["ok"],plan)
+        args=(installer,launch,self.gog,self.steam_helper,size,self.account,self.product,plan["token"])
+        self.assertTrue(cleanup.begin(*args,[{"app_id":appid,"disk_only":True}])["ok"])
+        waiting=self.execute(plan["token"],remove_shortcuts=False)
+        self.assertFalse(waiting["ok"])
+        self.assertEqual(waiting["pending_shortcuts"],[appid])
+        self.assertTrue(game.exists())
+        self.assertTrue(self.execute(plan["token"])["ok"])
+        self.assertFalse(game.exists())
+
+    def test_disk_only_claim_without_disk_record_is_refused(self):
+        game=self.game("Owned")
+        appid=self.registered(game)
+        (self.steam/"userdata"/self.account/"config/shortcuts.vdf").unlink()
+        plan=self.prepare()
+        self.assertTrue(plan["ok"],plan)
+        args=(installer,launch,self.gog,self.steam_helper,size,self.account,self.product,plan["token"])
+        self.assertFalse(cleanup.begin(*args,[{"app_id":appid,"disk_only":True}])["ok"])
+        self.assertTrue(game.exists())

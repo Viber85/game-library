@@ -1,10 +1,10 @@
 import {callable} from "@decky/api";
 
 type Shortcut={app_id:number;exe:string;aliases?:string[];disk_verified?:boolean;duplicate?:boolean;name?:string};
-type LiveProof={app_id:number;exe:string;options:string};
+type LiveProof={app_id:number;exe?:string;options?:string;disk_only?:boolean};
 export type UninstallPlan={ok:boolean;reason?:string;token:string;started:boolean;
   items:{category:string;path:string;bytes:number|null}[];shortcuts:Shortcut[]};
-type Result={ok:boolean;reason?:string;remaining?:string[]};
+type Result={ok:boolean;reason?:string;remaining?:string[];pending_shortcuts?:number[]};
 const prepare=callable<[string,string],UninstallPlan>("prepare_gog_uninstall");
 const begin=callable<[string,string,string,LiveProof[]],UninstallPlan>("begin_gog_uninstall");
 const execute=callable<[string,string,string],Result>("execute_gog_uninstall");
@@ -17,10 +17,14 @@ type SteamWindow=Window&{
     SpecifyCompatTool?:(id:number,tool:string)=>void;
     RegisterForAppDetails?:(id:number,cb:(details:Details)=>void)=>{unregister:()=>void};
   }};
-  appStore?:{GetAppOverviewByAppID?:(id:number)=>unknown};
+  appStore?:{GetAppOverviewByAppID?:(id:number)=>unknown;m_mapApps?:{get?:(id:number)=>unknown}};
 };
 const sleep=(ms:number)=>new Promise<void>(resolve=>window.setTimeout(resolve,ms));
 const unquote=(s:string)=>s.trim().replace(/^"|"$/g,"");
+function overviewExists(id:number):boolean{
+  const store=(window as SteamWindow).appStore;
+  return Boolean(store?.GetAppOverviewByAppID?.(id)||store?.GetAppOverviewByAppID?.(id|0)||store?.m_mapApps?.get?.(id)||store?.m_mapApps?.get?.(id|0));
+}
 function liveDetails(id:number):Promise<Details>{
   const apps=(window as SteamWindow).SteamClient?.Apps;
   return new Promise((resolve,reject)=>{
@@ -29,6 +33,7 @@ function liveDetails(id:number):Promise<Details>{
     const timer=window.setTimeout(()=>{reg?.unregister?.();reject(Error("Steam shortcut verification timed out."));},3000);
     try{
       reg=apps.RegisterForAppDetails(id,details=>{
+        if(typeof details?.strShortcutExe!=="string"||!unquote(details.strShortcutExe).startsWith("/"))return;
         window.clearTimeout(timer);
         // Defer unregister in case Steam called back synchronously.
         Promise.resolve().then(()=>reg?.unregister?.());
@@ -64,13 +69,18 @@ async function verifyLive(plan:UninstallPlan):Promise<LiveProof[]>{
   for(const s of plan.shortcuts){
     if(!Number.isInteger(s.app_id)||s.app_id<0x80000000||s.app_id>0xffffffff)
       throw Error("Invalid registered shortcut ID.");
-    const overview=store.GetAppOverviewByAppID(s.app_id)||store.GetAppOverviewByAppID(s.app_id|0);
-    if(!overview){
-      if(plan.started)continue;
-      throw Error("Steam shortcut could not be verified. Restart Steam and retry.");
+    const overview=overviewExists(s.app_id);
+    // A hidden/non-indexed shortcut can still have valid native details.
+    // Try signed first, then unsigned, without relying on the library overview.
+    const details=await liveDetails(s.app_id|0).catch(()=>liveDetails(s.app_id)).catch(()=>null);
+    if(!details){
+      if(!overview&&s.disk_verified){
+        proofs.push({app_id:s.app_id,disk_only:true});
+        continue;
+      }
+      if(!overview&&plan.started)continue;
+      throw Error("Cannot verify Steam shortcut AppID "+s.app_id+" — "+(s.name||s.exe)+".");
     }
-    // Try the canonical unsigned ID, then the signed ID used by some CEF stores.
-    const details=await liveDetails(s.app_id).catch(()=>liveDetails(s.app_id|0));
     if(typeof details.strShortcutExe!=="string"||!unquote(details.strShortcutExe).startsWith("/"))
       throw Error("Steam shortcut executable unavailable (AppID "+s.app_id+"). No game files were deleted.");
     const exe=unquote(details.strShortcutExe);
@@ -95,17 +105,42 @@ export async function uninstallGogGame(account:string,product:string,plan:Uninst
   const w=window as SteamWindow,apps=w.SteamClient?.Apps,store=w.appStore;
   for(const s of approved.shortcuts){
     if(!apps?.RemoveShortcut||!apps.SpecifyCompatTool||!store?.GetAppOverviewByAppID)throw Error("Steam shortcut removal unavailable.");
-    const exists=()=>Boolean(store.GetAppOverviewByAppID!(s.app_id)||store.GetAppOverviewByAppID!(s.app_id|0));
+    const exists=()=>overviewExists(s.app_id);
+    // Always send removal for verified IDs, including disk-only shortcuts.
+    // Native calls use signed int32 on some Steam builds, unsigned on others.
+    const remove=async(id:number)=>{
+      await Promise.resolve(apps.SpecifyCompatTool!(id,""));
+      await Promise.resolve(apps.RemoveShortcut!(id));
+    };
+    try{await remove(s.app_id);}catch{await remove(s.app_id|0);}
+    for(let i=0;i<20&&exists();i++)await sleep(100);
     if(exists()){
-      // Steam's native empty tool name clears the app's explicit Proton assignment.
-      // Do this before removing the shortcut; no direct config.vdf writes.
-      await Promise.resolve(apps.SpecifyCompatTool(s.app_id,""));
-      await Promise.resolve(apps.RemoveShortcut(s.app_id));
+      await remove(s.app_id|0);
+      for(let i=0;i<20&&exists();i++)await sleep(100);
     }
-    for(let i=0;i<40&&exists();i++)await sleep(100);
-    if(exists())throw Error("Steam did not confirm shortcut removal. Retry cleanup.");
+    if(exists())throw Error("Steam did not confirm removal of AppID "+s.app_id+". Retry cleanup.");
   }
   assertSteamIdle(plan);
-  const result=await execute(account,product,plan.token);
+  // Steam can persist the VDF asynchronously; poll only the explicit pending
+  // status, never retry an arbitrary destructive error.
+  let result=await execute(account,product,plan.token);
+  for(let i=0;i<8&&result.pending_shortcuts?.length;i++){
+    await sleep(500);
+    result=await execute(account,product,plan.token);
+  }
+  if(result.pending_shortcuts?.length){
+    // A hidden shortcut might require the signed native ID.
+    for(const id of result.pending_shortcuts){
+      if(!approved.shortcuts.some(s=>s.app_id===id))throw Error("Unexpected shortcut ID.");
+      await Promise.resolve(apps!.SpecifyCompatTool!(id|0,""));
+      await Promise.resolve(apps!.RemoveShortcut!(id|0));
+    }
+    for(let i=0;i<8&&result.pending_shortcuts?.length;i++){
+      await sleep(500);
+      assertSteamIdle(plan);
+      if(approved.shortcuts.some(s=>overviewExists(s.app_id)))throw Error("Steam shortcut still present. Retry cleanup.");
+      result=await execute(account,product,plan.token);
+    }
+  }
   if(!result.ok)throw Error([result.reason||"Cleanup incomplete.",...(result.remaining||[])].join("\n"));
 }

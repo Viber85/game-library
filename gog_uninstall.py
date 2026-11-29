@@ -518,9 +518,14 @@ def begin(installer, launch, gog, steam_cleanup, size_helper, account, product, 
                         raise ValueError("Live Steam shortcut verification is required.")
                     for item in shortcuts:
                         proof = [x for x in live if isinstance(x, dict) and x.get("app_id") == item["app_id"]]
-                        if (len(proof) != 1 or _exe_path(proof[0].get("exe")) != Path(item["exe"])
+                        if len(proof) != 1:
+                            raise ValueError("Missing shortcut proof for AppID " + str(item["app_id"]))
+                        if proof[0].get("disk_only") is True:
+                            if not item["disk_verified"]:
+                                raise ValueError("No verified disk record for AppID " + str(item["app_id"]))
+                        elif (_exe_path(proof[0].get("exe")) != Path(item["exe"])
                                 or proof[0].get("options") != ""):
-                            raise ValueError("Live Steam shortcut target or launch options could not be verified.")
+                            raise ValueError("Live Steam shortcut target or launch options could not be verified (AppID " + str(item["app_id"]) + ").")
                 plan["shortcuts"] = shortcuts
                 plan["started"] = True
                 installer._UNINSTALLING.add(key)
@@ -529,7 +534,7 @@ def begin(installer, launch, gog, steam_cleanup, size_helper, account, product, 
         return {"ok": False, "reason": str(e)}
 
 
-def execute(installer, gog, account, product, token):
+def execute(installer, gog, account, product, token, steam_cleanup=None, size_helper=None):
     """Called only after the frontend confirms the native shortcut removal.
     Revalidate inode identities and running processes; never accept paths from RPC.
     Retain the retry plan on partial failure; remove metadata last.
@@ -543,6 +548,28 @@ def execute(installer, gog, account, product, token):
             _idle(installer, key)
             ids = {s["app_id"] for s in plan["shortcuts"]}
             paths = [Path(r["path"]) for r in plan["records"]]
+            if ids:
+                if steam_cleanup is None or size_helper is None:
+                    raise ValueError("Steam shortcut removal verification unavailable.")
+                home, _ = installer._home()
+                roots = steam_cleanup.library_roots(home.resolve(strict=True) / "homebrew/plugins/game-library")
+                if not roots:
+                    raise ValueError("Steam libraries are unavailable.")
+                _verify_libraries(roots)
+                rows = _shortcut_records(size_helper, roots)
+                pending = sorted({row["appid"] for _, row in rows if row["appid"] in ids})
+                if pending:
+                    return {"ok": False, "pending_shortcuts": pending,
+                            "reason": "Steam has not removed shortcut records: " +
+                                      ", ".join(str(i) for i in pending) +
+                                      ". No game files deleted. Retry cleanup."}
+                # Recheck other shortcuts before deletion, including ones created
+                # after the confirmation dialog opened.
+                for _, row in rows:
+                    exe = _exe_path(row["exe"])
+                    options = row.get("launchoptions", "")
+                    if any((exe is not None and exe.is_relative_to(p)) or str(p) in options for p in paths):
+                        raise ValueError("Another shortcut references the cleanup target: " + row["appname"])
             if _running(plan["user"], paths, ids):
                 raise ValueError("Game processes are still active. Close them and retry.")
             # Validate every extant target before deleting the first one.
