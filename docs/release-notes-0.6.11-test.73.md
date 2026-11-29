@@ -5,3 +5,5 @@
 - Remove verified game directories (including managed partial downloads), exact per-shortcut compatdata/shadercache in discovered Steam libraries, per-product downloader config and launch registry.
 - Refuse active downloads/running game, changed inode, symlink/mount targets, shared shortcut references, unavailable recorded install locations, or custom launch options. Retry partial cleanup in the same backend session.
 - Scope is mounted, verified Game Library installations only; external/untracked folders, custom prefixes, saves outside known directories, Steam-owned config/artwork caches and unplugged storage are not automatically removed. Live Steam API verification and real-device behavior require testing.
+
+- Deletion worker runs as the Steam user's UID, never root. Parent inode/device identities are checked so a disconnected/replaced SD card cannot be mistaken for successful cleanup.

@@ -23,12 +23,12 @@ function liveDetails(id:number):Promise<Details>{
   return new Promise((resolve,reject)=>{
     if(!apps?.RegisterForAppDetails){reject(Error("Steam shortcut details are unavailable."));return;}
     let reg:{unregister:()=>void}|undefined;
-    const timer=window.setTimeout(()=>{reg?.unregister();reject(Error("Steam shortcut verification timed out."));},3000);
+    const timer=window.setTimeout(()=>{reg?.unregister?.();reject(Error("Steam shortcut verification timed out."));},3000);
     try{
       reg=apps.RegisterForAppDetails(id,details=>{
         window.clearTimeout(timer);
         // Defer unregister in case Steam called back synchronously.
-        Promise.resolve().then(()=>reg?.unregister());
+        Promise.resolve().then(()=>reg?.unregister?.());
         resolve(details);
       });
     }catch(error){window.clearTimeout(timer);reject(error);}

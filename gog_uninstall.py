@@ -8,6 +8,8 @@ import re
 import secrets
 import shutil
 import stat
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -50,13 +52,19 @@ def _check_mounts(path):
 def _record(path, category):
     if path.is_symlink():
         raise ValueError("Symbolic link must be reviewed manually: " + str(path))
-    info = path.stat()
+    parent = _open_parent(path)
+    try:
+        parent_info = os.fstat(parent)
+        info = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+    finally:
+        os.close(parent)
     directory = stat.S_ISDIR(info.st_mode)
     if not directory and not (category == "Installation records" and stat.S_ISREG(info.st_mode)):
         raise ValueError("Unexpected cleanup target: " + str(path))
     _check_mounts(path)
     return {"path": str(path), "category": category, "directory": directory,
-            "device": info.st_dev, "inode": info.st_ino}
+            "device": info.st_dev, "inode": info.st_ino,
+            "parent_device": parent_info.st_dev, "parent_inode": parent_info.st_ino}
 
 
 def _open_parent(path):
@@ -76,11 +84,11 @@ def _open_parent(path):
 
 def _delete(record):
     path = Path(record["path"])
+    parent = _open_parent(path)
     try:
-        parent = _open_parent(path)
-    except FileNotFoundError:
-        return
-    try:
+        parent_info = os.fstat(parent)
+        if (parent_info.st_dev, parent_info.st_ino) != (record["parent_device"], record["parent_inode"]):
+            raise ValueError("Storage disconnected or changed: " + str(path.parent))
         try:
             info = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
         except FileNotFoundError:
@@ -100,6 +108,22 @@ def _delete(record):
         os.close(parent)
     if _present(path):
         raise ValueError("Cleanup target still exists: " + str(path))
+
+
+def _delete_as_user(record, user):
+    """Decky is often root. Never perform destructive filesystem operations as root."""
+    if os.geteuid() != 0:
+        if os.geteuid() != user.pw_uid:
+            raise ValueError("Steam user mismatch.")
+        return _delete(record)
+    if user.pw_uid <= 0:
+        raise ValueError("Refusing root-owned game cleanup.")
+    done = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "--delete-record"],
+                          input=json.dumps(record), text=True, capture_output=True,
+                          user=user.pw_uid, group=user.pw_gid, extra_groups=[],
+                          env={"PATH": "/usr/bin:/bin", "LANG": "C"})
+    if done.returncode:
+        raise ValueError("Could not remove as Steam user: " + record["path"] + " — " + done.stderr[:200])
 
 
 def _bytes(path, deadline):
@@ -173,6 +197,10 @@ def _owned_dirs(installer, account, product):
         if raw.is_symlink():
             raise ValueError("Unsafe GOG storage root.")
         root = raw.resolve(strict=True)
+        home, user = installer._home()
+        media = Path("/run/media") / user.pw_name
+        if not root.is_relative_to(home.resolve()) and not root.is_relative_to(media.resolve()):
+            raise ValueError("GOG storage is outside known Steam user locations.")
         candidates = [p for p in root.iterdir() if p.name != ".game-library-restarts"]
         restart = root / ".game-library-restarts" / product
         _safe_under(root, restart)
@@ -246,7 +274,7 @@ def _discover(installer, launch, gog, steam_cleanup, size_helper, account, produ
     if len({s["app_id"] for s in shortcuts}) != len(shortcuts):
         raise ValueError("Multiple installations share one Steam shortcut.")
     ids = {s["app_id"] for s in shortcuts}
-    if ids and not roots:
+    if (games or ids) and not roots:
         raise ValueError("Steam libraries are unavailable.")
     rows = _shortcut_records(size_helper, roots)
     for item in shortcuts:
@@ -353,6 +381,13 @@ def execute(installer, gog, account, product, token):
             # Validate every extant target before deleting the first one.
             for r in plan["records"]:
                 p = Path(r["path"])
+                parent = _open_parent(p)
+                try:
+                    parent_info = os.fstat(parent)
+                    if (parent_info.st_dev, parent_info.st_ino) != (r["parent_device"], r["parent_inode"]):
+                        raise ValueError("Storage disconnected or changed: " + str(p.parent))
+                finally:
+                    os.close(parent)
                 if _present(p):
                     actual = _record(p, r["category"])
                     if actual != r:
@@ -360,7 +395,7 @@ def execute(installer, gog, account, product, token):
             removed = []
             for r in plan["records"]:
                 try:
-                    _delete(r)
+                    _delete_as_user(r, plan["user"])
                     removed.append(r["path"])
                 except (OSError, ValueError, RuntimeError) as e:
                     return {"ok": False, "reason": str(e), "removed": removed,
@@ -374,3 +409,12 @@ def execute(installer, gog, account, product, token):
             return {"ok": True, "removed": removed, "remaining": []}
     except (OSError, ValueError, RuntimeError) as e:
         return {"ok": False, "reason": str(e)}
+
+if __name__ == "__main__":
+    # Internal privilege-dropped worker: never expose this entrypoint as RPC.
+    if sys.argv[1:] != ["--delete-record"] or os.geteuid() == 0:
+        sys.exit("Refusing privileged or unknown cleanup command.")
+    try:
+        _delete(json.loads(sys.stdin.read(65536)))
+    except (OSError, ValueError, RuntimeError) as error:
+        sys.exit(str(error))

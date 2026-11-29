@@ -1,0 +1,147 @@
+import importlib.util
+import json
+import os
+from pathlib import Path
+import tempfile
+import threading
+import types
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parent.parent
+
+def module(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / (name + ".py"))
+    obj = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(obj)
+    return obj
+
+cleanup = module("gog_uninstall")
+installer = module("gog_install")
+launch = module("gog_launch")
+size = module("nonsteam_size")
+
+class GogUninstallTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.home = Path(self.temp.name).resolve()
+        self.user = types.SimpleNamespace(pw_uid=os.getuid(), pw_gid=os.getgid(), pw_name="test")
+        self.root = self.home / "Games/GOG"
+        self.root.mkdir(parents=True)
+        self.steam = self.home / "Steam"
+        (self.steam / "steamapps").mkdir(parents=True)
+        self.steam_helper = types.SimpleNamespace(library_roots=lambda _: [self.steam])
+        self.gog = types.SimpleNamespace(_account=lambda a:a,
+            library=lambda a:{"ok":True,"games":[{"id":"730"}]})
+        self.account = "1234"
+        self.product = "730"
+        cleanup._PLANS.clear()
+        installer._STATES.clear()
+        installer._JOBS.clear()
+        installer._UNINSTALLING.clear()
+        for mock in (patch.object(installer,"_home",return_value=(self.home,self.user)),
+                     patch.object(installer,"_locations",return_value=[{"path":str(self.root)}]),
+                     patch.object(cleanup,"_running",return_value=False),
+                     patch.object(cleanup,"_delete_as_user",side_effect=lambda r,u:cleanup._delete(r))):
+            mock.start()
+            self.addCleanup(mock.stop)
+
+    def game(self,name,product="730"):
+        path=self.root/name
+        path.mkdir()
+        (path/installer._INSTALL_MARKER).write_text(json.dumps(
+            {"store":"gog","product":product,"account":installer._fingerprint(self.account),"completed":True}))
+        (path/"Game.exe").write_bytes(b"game")
+        return path
+
+    def prepare(self):
+        return cleanup.prepare(installer,launch,self.gog,self.steam_helper,size,self.account,self.product)
+
+    def begin(self,token):
+        return cleanup.begin(installer,launch,self.gog,self.steam_helper,size,self.account,self.product,token)
+
+    def execute(self,token):
+        return cleanup.execute(installer,self.gog,self.account,self.product,token)
+
+    def registered(self,game,appid=0x80000001,options=""):
+        reg,_,_=launch._registry_path(installer,game,self.account,self.product)
+        reg.parent.mkdir(parents=True)
+        reg.write_text(json.dumps({"product":self.product,"account":installer._fingerprint(self.account),
+            "app_id":appid,"relative":"Game.exe","tool":"proton_experimental"}))
+        vdf=self.steam/"userdata"/self.account/"config/shortcuts.vdf"
+        vdf.parent.mkdir(parents=True)
+        import struct
+        def string(k,v):return b"\x01"+k.encode()+b"\0"+v.encode()+b"\0"
+        vdf.write_bytes(b"\x00shortcuts\0\x000\0\x02appid\0"+struct.pack("<I",appid)+
+            string("appname","Game")+string("exe",'"'+str(game/"Game.exe")+'"')+
+            string("launchoptions",options)+b"\x08\x08\x08")
+        return appid
+
+    def test_confirmation_and_exact_owned_paths(self):
+        game=self.game("Owned")
+        other=self.game("Other","999")
+        foreign=self.root/"Untracked"
+        foreign.mkdir()
+        plan=self.prepare()
+        self.assertTrue(plan["ok"],plan)
+        self.assertFalse(self.execute(plan["token"])["ok"])
+        self.assertTrue(game.exists())
+        self.assertTrue(self.begin(plan["token"])["ok"])
+        self.assertTrue(self.execute(plan["token"])["ok"])
+        self.assertFalse(game.exists())
+        self.assertTrue(other.exists())
+        self.assertTrue(foreign.exists())
+
+    def test_registered_prefix_cache_and_downloader(self):
+        game=self.game("Owned")
+        appid=self.registered(game)
+        prefix=self.steam/"steamapps/compatdata"/str(appid)
+        shader=self.steam/"steamapps/shadercache"/str(appid)
+        other=self.steam/"steamapps/compatdata/999"
+        config=self.home/".local/share/game-library/gogdl"/self.account/self.product
+        for p in (prefix,shader,other,config):p.mkdir(parents=True)
+        (prefix/"pfx").mkdir()
+        # Typical Wine dosdevices symlink; remove link only, never its destination.
+        (prefix/"pfx"/"z:").symlink_to(other,target_is_directory=True)
+        plan=self.prepare()
+        self.assertTrue(plan["ok"],plan)
+        self.assertEqual(len(plan["shortcuts"]),1)
+        self.assertEqual({i["category"] for i in plan["items"]},
+            {"Game files","Proton prefix","Shader cache","Download leftovers","Installation records"})
+        self.assertTrue(self.begin(plan["token"])["ok"])
+        self.assertTrue(self.execute(plan["token"])["ok"])
+        for p in (game,prefix,shader,config):self.assertFalse(p.exists(),p)
+        self.assertTrue(other.exists())
+
+    def test_custom_options_and_running_download_fail_closed(self):
+        game=self.game("Owned")
+        self.registered(game,options="WINEPREFIX=/shared %command%")
+        self.assertFalse(self.prepare()["ok"])
+        installer._STATES[(self.account,self.product)]={"status":"downloading"}
+        self.assertFalse(self.prepare()["ok"])
+        self.assertTrue(game.exists())
+
+    def test_changed_parent_identity_and_symlink_refused(self):
+        game=self.game("Owned")
+        plan=self.prepare()
+        self.assertTrue(plan["ok"],plan)
+        self.assertTrue(self.begin(plan["token"])["ok"])
+        game.rename(self.root/"Moved")
+        outside=self.home/"Outside"
+        outside.mkdir()
+        game.symlink_to(outside,target_is_directory=True)
+        self.assertFalse(self.execute(plan["token"])["ok"])
+        self.assertTrue(outside.exists())
+        self.assertTrue(game.is_symlink())
+
+    def test_partial_failure_retains_plan_for_retry(self):
+        game=self.game("Owned")
+        plan=self.prepare()
+        self.assertTrue(self.begin(plan["token"])["ok"])
+        with patch.object(cleanup,"_delete_as_user",side_effect=OSError("busy")):
+            failed=self.execute(plan["token"])
+        self.assertFalse(failed["ok"])
+        self.assertIn(str(game),failed["remaining"])
+        self.assertEqual(self.prepare()["token"],plan["token"])
+        self.assertTrue(self.execute(plan["token"])["ok"])

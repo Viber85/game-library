@@ -37,7 +37,7 @@ export function GogUninstallModal({title,plan,onConfirm,closeModal}:{
       {error&&<div className="gl-gog-dialog-error" role="alert">{error}</div>}
       <div className="gl-gog-dialog-actions">
         <Focusable noFocusRing preferredFocus className="gl-gog-dialog-cancel" onActivate={dismiss}
-          onOKActionDescription="Cancel uninstall">Cancel</Focusable>
+          onOKActionDescription="Close uninstall dialog">{plan.started?"Close":"Cancel"}</Focusable>
         <Focusable noFocusRing className="gl-gog-dialog-confirm gl-gog-uninstall-confirm"
           onActivate={run} onOKActionDescription="Permanently uninstall game">
           <MdDeleteOutline/> {busy?"Cleaning…":error?"Retry cleanup":"Uninstall"}
