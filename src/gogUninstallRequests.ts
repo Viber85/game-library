@@ -37,7 +37,7 @@ function overviewExists(id:number):boolean{
   }
   return false;
 }
-function usableDetails(data:Details|undefined,id:number):data is Details{
+function usableDetails(data:Details|null|undefined,id:number):data is Details{
   return !!data&&(data.unAppID===undefined||(data.unAppID>>>0)===id)&&
     typeof data.strShortcutExe==="string"&&data.strShortcutExe.trim().length>0;
 }
