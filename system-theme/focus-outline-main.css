@@ -34,3 +34,29 @@ html:root :is(#GamepadUI_Full_Root,.BasicUI) .PageListColumn :is(.Panel,.Focusab
 html:root :is(#GamepadUI_Full_Root,.BasicUI) .PageListColumn :is(.Panel,.Focusable,[class*="gamepadpagedsettings_PagedSettingsDialog_PageListItem_"],[role="tab"]):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within):not(:has(.Panel:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within),.Focusable:is(.gpfocus,:focus-visible)))::after,
 html:root[data-glm-settings-root] [data-glm-settings-navitem]:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within)::before,
 html:root[data-glm-settings-root] [data-glm-settings-navitem]:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within)::after {background:transparent !important;background-image:none !important;box-shadow:none !important;outline:none !important;border-color:transparent !important;animation-name:none !important;}
+
+/* Composite sliders: the outer field is the focus frame. Native nested
+ * Focusable / HighlightOnFocus nodes must not draw a second frame.
+ * Preserve slider tracks/thumbs, actual value and keyboard/controller behavior. */
+html:root :is(#GamepadUI_Full_Root,.BasicUI) :is([class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"],.DialogControlsSection,[data-glm-settings-main]) :is([data-glm-settings-row],[data-glm-settings-special-row],[class*="gamepaddialog_Field_"],[class*="gamepadpagedsettings_SettingsRow_"],[class*="gamepadsettings_SettingsRow_"],[class*="eKmEXJCm_"]):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within):has(:is([role="slider"],input[type="range"],[class*="gamepadslider_Slider_"],[class*="gamepadslider_SliderControl_"])) {
+  outline:2px solid var(--glm-focus) !important;
+  outline-offset:-2px !important;
+  box-shadow:none !important;
+}
+html:root :is(#GamepadUI_Full_Root,.BasicUI) :is([class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"],.DialogControlsSection,[data-glm-settings-main]) :is([data-glm-settings-row],[data-glm-settings-special-row],[class*="gamepaddialog_Field_"],[class*="gamepadpagedsettings_SettingsRow_"],[class*="gamepadsettings_SettingsRow_"],[class*="eKmEXJCm_"]):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within):has(:is([role="slider"],input[type="range"],[class*="gamepadslider_Slider_"],[class*="gamepadslider_SliderControl_"])) :is(.Focusable,.gpfocus,.gpfocuswithin,[class*="gamepaddialog_HighlightOnFocus_"],[class*="gamepaddialog_Field_"],[data-glm-settings-row],[data-glm-settings-special-row],[role="slider"],[class*="gamepadslider_Slider_"],[class*="gamepadslider_SliderControl_"],input[type="range"]) {
+  outline:none !important;
+  box-shadow:none !important;
+}
+html:root :is(#GamepadUI_Full_Root,.BasicUI) :is([class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"],.DialogControlsSection,[data-glm-settings-main]) :is([data-glm-settings-row],[data-glm-settings-special-row],[class*="gamepaddialog_Field_"],[class*="gamepadpagedsettings_SettingsRow_"],[class*="gamepadsettings_SettingsRow_"],[class*="eKmEXJCm_"]):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within):has(:is([role="slider"],input[type="range"],[class*="gamepadslider_Slider_"],[class*="gamepadslider_SliderControl_"])) :is(.Focusable,.gpfocus,.gpfocuswithin,[class*="gamepaddialog_HighlightOnFocus_"],[class*="gamepaddialog_Field_"],[data-glm-settings-row],[data-glm-settings-special-row],[role="slider"],[class*="gamepadslider_Slider_"],[class*="gamepadslider_SliderControl_"],input[type="range"])::before,
+html:root :is(#GamepadUI_Full_Root,.BasicUI) :is([class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"],.DialogControlsSection,[data-glm-settings-main]) :is([data-glm-settings-row],[data-glm-settings-special-row],[class*="gamepaddialog_Field_"],[class*="gamepadpagedsettings_SettingsRow_"],[class*="gamepadsettings_SettingsRow_"],[class*="eKmEXJCm_"]):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within):has(:is([role="slider"],input[type="range"],[class*="gamepadslider_Slider_"],[class*="gamepadslider_SliderControl_"])) :is(.Focusable,.gpfocus,.gpfocuswithin,[class*="gamepaddialog_HighlightOnFocus_"],[class*="gamepaddialog_Field_"],[data-glm-settings-row],[data-glm-settings-special-row],[role="slider"],[class*="gamepadslider_Slider_"],[class*="gamepadslider_SliderControl_"],input[type="range"])::after {
+  outline:none !important;
+  box-shadow:none !important;
+  border-color:transparent !important;
+}
+/* Nested field/highlight wrappers also occur in toggle rows. Only remove
+ * their extra frame when the enclosing field is itself directly focused.
+ * Do not suppress separately focusable action buttons or native state art. */
+html:root :is(#GamepadUI_Full_Root,.BasicUI) :is([class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"],.DialogControlsSection,[data-glm-settings-main]) :is([data-glm-settings-row],[data-glm-settings-special-row],[class*="gamepaddialog_Field_"],[class*="gamepadpagedsettings_SettingsRow_"],[class*="gamepadsettings_SettingsRow_"],[class*="eKmEXJCm_"]):is(.gpfocus,:focus-visible) :is([class*="gamepaddialog_HighlightOnFocus_"],[class*="gamepaddialog_Field_"],[data-glm-settings-row-part]):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  outline:none !important;
+  box-shadow:none !important;
+}

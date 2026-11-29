@@ -25,3 +25,34 @@ html:root :is(#QuickAccess-Menu,[class*="quickaccessmenu_TabGroupPanel_"],[class
 html:root :is([class*="quickaccessmenu_Tab_"],#QuickAccess-Menu [role="tab"]):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within)::before,
 html:root :is([class*="quickaccessmenu_Tab_"],#QuickAccess-Menu [role="tab"]):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within)::after {background:transparent !important;background-image:none !important;box-shadow:none !important;outline:none !important;border-color:transparent !important;animation-name:none !important;}
 
+
+/* Compact Steam menu: no glow clearance needed with the flat 2px ring.
+ * Keep the native menu viewport, icon size, focus and click handlers. */
+html:root :is(.mainmenu_Item_2w9Tp,[class*="mainmenu_Item_"],#MainNavMenuContainer [role="menuitem"]) {
+  margin:4px 14px !important;
+  width:calc(100% - 28px) !important;
+  min-height:54px !important;
+  padding:6px 12px !important;
+  border-radius:6px !important;
+}
+html:root :is(.mainmenu_Item_2w9Tp,[class*="mainmenu_Item_"],#MainNavMenuContainer [role="menuitem"]):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  background:transparent !important;
+  background-image:none !important;
+  outline:none !important;
+  box-shadow:none !important;
+  border-radius:6px !important;
+}
+html:root :is(.mainmenu_Item_2w9Tp,[class*="mainmenu_Item_"],#MainNavMenuContainer [role="menuitem"]):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within)::before {
+  inset:0 !important;
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  border:0 !important;
+}
+html:root :is(.mainmenu_Item_2w9Tp,[class*="mainmenu_Item_"],#MainNavMenuContainer [role="menuitem"]):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within)::after {
+  inset:0 !important;
+  background:transparent !important;
+  border:2px solid var(--glm-focus) !important;
+  border-radius:6px !important;
+  box-shadow:none !important;
+}
