@@ -57,6 +57,7 @@ import {getSortData,primeHltbCache,sortMetadataProgress,startSortMetadata} from 
 import {sameLibraryGames,libraryTabSignature} from "./librarySnapshot";
 import {SortProgressNotice} from "./SortProgressNotice";
 import {HeroBackdrop,GameLogo} from "./SelectedGameArtwork";
+import {GogBrowseHero} from "./GogBrowseHero";
 import {RunningGameIcon,RunningGameLabel} from "./RunningGameVisuals";
 import {useRunningGameState} from "./useRunningGameState";
 import { HowLongToBeatCard } from "./HltbCard";
@@ -1280,9 +1281,9 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
           <div className="gl-grid-hint">A: Game details · Y: Sort · Start: Steam options · B: Back</div>
         </section>
           </> : <>
-        {!viewAll && (selected||selectedGog) && <div className="gl-scene" aria-hidden="true">
+        {(selected||selectedGog) && <div className={"gl-scene"+(viewAll?" gl-scene-library":" gl-scene-home")} aria-hidden="true">
           {selected?<HeroBackdrop key={selected.id} game={selected}/>:
-            selectedGog?.background?<img className="gl-hero" src={selectedGog.background} alt=""/>:null}
+            selectedGog?<GogBrowseHero key={selectedGog.id} game={selectedGog} accountId={gogAccountId}/>:null}
           <div className="gl-scene-shade"/>
         </div>}
         {/* Active tab title is separate from the floating, pill-shaped status controls. */}

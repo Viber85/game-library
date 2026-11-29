@@ -22,7 +22,7 @@ const loader = ():Loader|null => (window as Window & {DeckyBackend?:Loader}).Dec
 const checkUpdates = callable<[], UpdateInfo>("check_updates");
 const validateReleases = callable<[string], UpdateInfo>("validate_github_releases");
 const getVersion = callable<[],{version:string;error?:string}>("get_installed_version");
-export function UpdatesPanel() {
+export function UpdatesPanel({standalone=false}:{standalone?:boolean}={}) {
   const [installed,setInstalled] = useState("Loading…");
   const [checking,setChecking] = useState(false);
   const [message,setMessage] = useState("Check GitHub for updates.");
@@ -118,6 +118,25 @@ export function UpdatesPanel() {
     }finally{setChecking(false);}
   };
 
+  if(standalone)return <section className="gl-update-panel" aria-label="Game Library updates">
+    <h3>Game Library updates</h3>
+    <div className="gl-update-info"><span>Installed version</span><strong>{installed}</strong></div>
+    <div className="gl-update-action gl-update-primary">
+      <ButtonItem layout="below" disabled={checking} onClick={()=>{void check();}}>
+        <MdSystemUpdate style={{marginRight:8}} />{checking?"Checking GitHub…":"Check for updates"}
+      </ButtonItem>
+    </div>
+    <div className="gl-update-info" role="status"><span>Update status</span><p>{message}</p></div>
+    {manual&&<div className="gl-update-info"><span>Manual ZIP install</span><p>{manual}</p></div>}
+    <div className="gl-update-action">
+      <ButtonItem layout="below" onClick={()=>Navigation.NavigateToExternalWeb(RELEASES_URL)}>
+        Open GitHub Releases
+      </ButtonItem>
+    </div>
+    <div className="gl-update-info gl-update-source"><span>Update source</span>
+      <p>Public Viber85/game-library Releases. Updates require the official ZIP asset and published SHA-256 checksum.</p>
+    </div>
+  </section>;
   return <PanelSection title="Game Library Updates">
     <PanelSectionRow><Field label="Installed version" description={installed}/></PanelSectionRow>
     <PanelSectionRow>

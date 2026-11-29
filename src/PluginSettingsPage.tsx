@@ -158,7 +158,7 @@ export function PluginSettingsPage({firstRef,onFocusRail,onBack}:Props){
               stop(e);toolBackRef.current?.focus();
             }
           }}>
-          {activeTool==="updates"?<UpdatesPanel/>:
+          {activeTool==="updates"?<UpdatesPanel standalone/>:
             activeTool==="gog"?<GogIntegrationPanel/>:<SteamGridDBPanel/>}
         </Focusable>
       </section>

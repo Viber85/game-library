@@ -3248,7 +3248,7 @@ html:has(.gl-root.gl-own-status-only) #header {
 .gl-root .gl-view-more.gl-focused {background:#263340;box-shadow:0 0 0 3px var(--gl-clean-focus);}
 .gl-root .gl-grid-back {background:#1b2430;border-color:#344251;border-radius:6px;}
 .gl-root .gl-grid-back.gl-focused {box-shadow:0 0 0 2px var(--gl-clean-focus);}
-.gl-root .gl-feature {background:#10151d;}
+.gl-root .gl-feature {background:transparent;}
 .gl-root .gl-metric {
   background:#1b2430;border:1px solid #344251;border-radius:6px;
   backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;
@@ -3333,6 +3333,114 @@ html:has(.gl-root.gl-own-status-only) #header {
   .gl-root :is(.gl-game,.gl-view-more,.gl-button,.gl-rail-item,.gl-details-download-fill) {
     transition:none;animation:none;
   }
+}
+
+
+/* v0.6.11-test.69 — continuous artwork behind both browsing layouts.
+ * The hero is a single noninteractive scene, not a panel or a grid tile.
+ * Leave all card sizing, scroll geometry, focus events and native windows alone. */
+.gl-root .gl-main > .gl-scene {
+  inset:0;z-index:0;background:#10151d;overflow:hidden;pointer-events:none;
+}
+.gl-root .gl-main > .gl-scene .gl-hero {
+  width:100%;height:100%;object-fit:cover;object-position:75% 40%;
+  opacity:1;filter:none;
+}
+.gl-root .gl-main > .gl-scene .gl-browse-cover-fallback {
+  object-position:75% 32%;filter:blur(3px);
+}
+.gl-root .gl-scene-home .gl-scene-shade {
+  background:
+    linear-gradient(180deg,rgba(16,21,29,.90) 0%,rgba(16,21,29,.32) 15%,transparent 32%),
+    linear-gradient(90deg,rgba(16,21,29,.98) 0%,rgba(16,21,29,.73) 29%,rgba(16,21,29,.18) 63%,transparent 100%),
+    linear-gradient(0deg,#10151d 0%,rgba(16,21,29,.90) 12%,rgba(16,21,29,.60) 30%,rgba(16,21,29,.16) 51%,transparent 67%);
+}
+.gl-root .gl-scene-library .gl-scene-shade {
+  background:
+    linear-gradient(180deg,rgba(16,21,29,.95) 0%,rgba(16,21,29,.68) 15%,rgba(16,21,29,.18) 35%,transparent 55%),
+    linear-gradient(90deg,rgba(16,21,29,.94) 0%,rgba(16,21,29,.62) 35%,rgba(16,21,29,.16) 75%,transparent 100%),
+    linear-gradient(0deg,#10151d 0%,rgba(16,21,29,.93) 15%,rgba(16,21,29,.55) 45%,transparent 80%);
+}
+.gl-root .gl-main .gl-feature {
+  background:transparent;border:0;box-shadow:none;backdrop-filter:none;
+}
+.gl-root .gl-main .gl-grid-page,.gl-root .gl-main .gl-full-grid-scroll {
+  background:transparent;
+}
+.gl-root .gl-main .gl-filterbar :is(.gl-pill,.gl-sort) {
+  display:flex;align-items:center;justify-content:center;
+  min-height:34px;padding:7px 13px;border-radius:6px;
+  background:#1b2430!important;color:#dbe5ed!important;border:1px solid #344251!important;
+  box-shadow:none;backdrop-filter:none;
+}
+.gl-root .gl-main .gl-filterbar .gl-pill.gl-active {
+  background:#74d4f4!important;color:#10202b!important;border-color:#74d4f4!important;
+}
+.gl-root .gl-main .gl-filterbar :is(.gl-pill,.gl-sort):is(.gl-focused,.gpfocus,:focus-visible) {
+  box-shadow:inset 0 0 0 2px var(--gl-clean-focus);
+}
+.gl-root .gl-main .gl-filterbar .gl-pill.gl-active:is(.gl-focused,.gpfocus,:focus-visible) {
+  box-shadow:inset 0 0 0 2px #10202b,0 0 0 2px var(--gl-clean-focus);
+}
+.gl-root .gl-main .gl-feature .gl-metric {
+  background:#1b2430!important;border:1px solid #344251!important;
+  border-radius:6px;box-shadow:none;backdrop-filter:none;
+}
+.gl-root .gl-main .gl-feature .gl-metric small {color:#aebcca;}
+.gl-root .gl-main .gl-feature .gl-metric strong {color:#f4f7fa;}
+.gl-root .gl-main .gl-feature .gl-achievement-track > span {background:#74d4f4;box-shadow:none;}
+.gl-root .gl-grid-page.gl-alphabet-enabled .gl-alphabet-rail {
+  background:#111922;border-color:#344251;border-radius:6px;box-shadow:none;
+}
+.gl-root .gl-alphabet-rail-letter {color:#aebcca;}
+.gl-root .gl-alphabet-rail-letter.gl-alphabet-current,
+.gl-root .gl-alphabet-rail.gl-alphabet-choosing .gl-alphabet-current {
+  color:#10202b;background:#74d4f4;box-shadow:none;
+}
+.gl-root .gl-grid-page.gl-alphabet-enabled .gl-alphabet-rail:is(.gl-alphabet-focused,:focus-visible) {
+  outline:2px solid var(--gl-clean-focus);outline-offset:1px;box-shadow:none;
+}
+.gl-root .gl-alphabet-popup {
+  background:#263340;border-color:#344251;border-radius:8px;box-shadow:none;
+  backdrop-filter:none;
+}
+.gl-root .gl-main .gl-plugin-settings {background:#10151d;color:#f4f7fa;}
+.gl-root .gl-plugin-settings .gl-settings-title .gl-tab-manager-action {
+  background:#263340!important;border:1px solid #445464!important;color:#f4f7fa!important;
+  border-radius:6px;box-shadow:none;
+}
+.gl-root .gl-plugin-settings .gl-settings-title .gl-tab-manager-action:is(.gl-focused,.gpfocus,:focus-visible) {
+  outline:2px solid var(--gl-clean-focus);outline-offset:-2px;box-shadow:none;
+}
+.gl-root .gl-plugin-settings .gl-plugin-settings-tool-content {
+  background:#1b2430!important;border:1px solid #344251!important;
+  border-radius:8px;box-shadow:none;padding:12px 16px 16px;
+}
+.gl-root .gl-plugin-settings-tool-content :is([class*="PanelSection_"],[class*="PanelSectionRow_"],[class*="gamepaddialog_Field_"],.PanelSection,.PanelSectionRow) {
+  background:transparent!important;background-image:none!important;box-shadow:none!important;
+}
+.gl-root .gl-plugin-settings-tool-content :is([class*="PanelSectionTitle"],[class*="gamepaddialog_FieldLabel_"]) {color:#f4f7fa!important;}
+.gl-root .gl-plugin-settings-tool-content :is([class*="gamepaddialog_FieldDescription_"],[class*="gamepaddialog_LabelFieldValue_"]) {color:#aebcca!important;}
+.gl-root .gl-plugin-settings-tool-content :is(button.DialogButton,button[class*="gamepaddialog_Button_"],button,input:not([type="checkbox"])) {
+  background:#263340!important;background-image:none!important;color:#f4f7fa!important;
+  border:1px solid #445464!important;border-radius:6px!important;box-shadow:none!important;
+}
+.gl-root .gl-plugin-settings-tool-content :is(button,input):is(.gpfocus,.gl-focused,:focus-visible) {
+  outline:2px solid #d8f4ff!important;outline-offset:-2px!important;
+}
+.gl-root .gl-plugin-settings-tool-content button:disabled {opacity:.5;}
+.gl-root .gl-update-panel {display:flex;flex-direction:column;gap:10px;min-width:0;}
+.gl-root .gl-update-panel h3 {font-size:17px;font-weight:650;margin:0 0 2px;color:#f4f7fa;}
+.gl-root .gl-update-info {display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid #344251;min-width:0;}
+.gl-root .gl-update-info span {font-size:13px;font-weight:650;color:#f4f7fa;}
+.gl-root .gl-update-info :is(p,strong) {margin:0;font-size:13px;line-height:1.45;color:#aebcca;overflow-wrap:anywhere;}
+.gl-root .gl-update-info strong {font-size:16px;color:#f4f7fa;font-variant-numeric:tabular-nums;}
+.gl-root .gl-update-action :is([class*="gamepaddialog_Field_"],[class*="PanelSectionRow_"]) {padding:0!important;border:0!important;}
+.gl-root .gl-plugin-settings-tool-content .gl-update-primary button:enabled {
+  background:#74d4f4!important;color:#10202b!important;border-color:#74d4f4!important;
+}
+.gl-root .gl-plugin-settings-tool-content .gl-update-primary button:enabled:is(.gpfocus,.gl-focused,:focus-visible) {
+  outline:2px solid #10202b!important;outline-offset:-4px!important;
 }
 
 `;
