@@ -1,6 +1,6 @@
 import {callable} from "@decky/api";
 
-type Shortcut={app_id:number;exe:string;aliases?:string[];disk_verified?:boolean};
+type Shortcut={app_id:number;exe:string;aliases?:string[];disk_verified?:boolean;duplicate?:boolean;name?:string};
 type LiveProof={app_id:number;exe:string;options:string};
 export type UninstallPlan={ok:boolean;reason?:string;token:string;started:boolean;
   items:{category:string;path:string;bytes:number|null}[];shortcuts:Shortcut[]};
@@ -8,9 +8,10 @@ type Result={ok:boolean;reason?:string;remaining?:string[]};
 const prepare=callable<[string,string],UninstallPlan>("prepare_gog_uninstall");
 const begin=callable<[string,string,string,LiveProof[]],UninstallPlan>("begin_gog_uninstall");
 const execute=callable<[string,string,string],Result>("execute_gog_uninstall");
-export const prepareGogUninstall=(account:string,product:string)=>prepare(account,product);
+
 type Details={strShortcutExe?:string;strShortcutLaunchOptions?:string;strLaunchOptions?:string};
 type SteamWindow=Window&{
+  SteamUIStore?:{RunningApps?:Iterable<{appid?:number|string}>};
   SteamClient?:{Apps?:{
     RemoveShortcut?:(id:number)=>void;
     SpecifyCompatTool?:(id:number,tool:string)=>void;
@@ -35,6 +36,23 @@ function liveDetails(id:number):Promise<Details>{
       });
     }catch(error){window.clearTimeout(timer);reject(error);}
   });
+}
+function assertSteamIdle(plan:UninstallPlan){
+  if(!plan.shortcuts.length)return;
+  const running=(window as SteamWindow).SteamUIStore?.RunningApps;
+  if(!running||typeof running[Symbol.iterator]!=="function")
+    throw Error("Steam running-game state unavailable. Reopen Game Mode and retry.");
+  const ids=new Set(plan.shortcuts.map(s=>s.app_id));
+  for(const row of running){
+    const id=Number(row?.appid);
+    if(Number.isInteger(id)&&ids.has(id>>>0))
+      throw Error("This game is running or stopping. Exit it before uninstalling.");
+  }
+}
+export async function prepareGogUninstall(account:string,product:string){
+  const plan=await prepare(account,product);
+  if(plan.ok)assertSteamIdle(plan);
+  return plan;
 }
 async function verifyLive(plan:UninstallPlan):Promise<LiveProof[]>{
   const proofs:LiveProof[]=[];
@@ -68,7 +86,9 @@ async function verifyLive(plan:UninstallPlan):Promise<LiveProof[]>{
   return proofs;
 }
 export async function uninstallGogGame(account:string,product:string,plan:UninstallPlan):Promise<void>{
+  assertSteamIdle(plan);
   const proof=await verifyLive(plan);
+  assertSteamIdle(plan);
   const approved=await begin(account,product,plan.token,proof);
   if(!approved.ok)throw Error(approved.reason||"Uninstall could not start.");
   plan.started=true;
@@ -85,6 +105,7 @@ export async function uninstallGogGame(account:string,product:string,plan:Uninst
     for(let i=0;i<40&&exists();i++)await sleep(100);
     if(exists())throw Error("Steam did not confirm shortcut removal. Retry cleanup.");
   }
+  assertSteamIdle(plan);
   const result=await execute(account,product,plan.token);
   if(!result.ok)throw Error([result.reason||"Cleanup incomplete.",...(result.remaining||[])].join("\n"));
 }

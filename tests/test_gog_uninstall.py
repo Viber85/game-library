@@ -199,3 +199,70 @@ class GogUninstallTests(unittest.TestCase):
         self.assertFalse(plan["ok"])
         self.assertIn("target differs",plan["reason"])
         self.assertTrue(game.exists())
+
+    def add_duplicate(self, game, target=None, options="", appid=0x80000002):
+        import struct
+        vdf=self.steam/"userdata"/self.account/"config/shortcuts.vdf"
+        def string(k,v):return b"\x01"+k.encode()+b"\0"+v.encode()+b"\0"
+        entry=(b"\x001\0\x02appid\0"+struct.pack("<I",appid)+string("appname","Second shortcut")+
+               string("exe",'"'+str(target or game/"Game.exe")+'"')+string("launchoptions",options)+b"\x08")
+        vdf.write_bytes(vdf.read_bytes()[:-2]+entry+b"\x08\x08")
+        return appid
+
+    def test_exact_duplicate_has_separate_prefix_and_confirmation(self):
+        game=self.game("Owned")
+        self.registered(game)
+        duplicate=self.add_duplicate(game)
+        prefix=self.steam/"steamapps/compatdata"/str(duplicate)
+        prefix.mkdir(parents=True)
+        plan=self.prepare()
+        self.assertTrue(plan["ok"],plan)
+        self.assertEqual(len(plan["shortcuts"]),2)
+        self.assertTrue(plan["shortcuts"][1]["duplicate"])
+        self.assertIn(str(prefix),[i["path"] for i in plan["items"]])
+        self.assertTrue(self.begin(plan["token"])["ok"])
+        self.assertTrue(self.execute(plan["token"])["ok"])
+        self.assertFalse(prefix.exists())
+
+    def test_other_exe_in_same_directory_is_not_absorbed(self):
+        game=self.game("Owned")
+        self.registered(game)
+        other=game/"Other.exe"
+        other.write_bytes(b"other")
+        self.add_duplicate(game,target=other)
+        plan=self.prepare()
+        self.assertFalse(plan["ok"])
+        self.assertIn("Second shortcut",plan["reason"])
+        self.assertTrue(game.exists())
+
+    def test_duplicate_with_custom_options_refused(self):
+        game=self.game("Owned")
+        self.registered(game)
+        self.add_duplicate(game,options="WINEPREFIX=/shared %command%")
+        self.assertFalse(self.prepare()["ok"])
+        self.assertTrue(game.exists())
+
+    def test_protected_unrelated_process_does_not_block(self):
+        proc=self.home/"12345"
+        proc.mkdir()
+        (proc/"comm").write_bytes(b"steamwebhelper\n")
+        (proc/"cmdline").write_bytes(b"/usr/bin/steamwebhelper\0")
+        (proc/"cgroup").write_bytes(b"0::/user.slice/browser.scope")
+        read=Path.read_bytes
+        def restricted(path):
+            if path.name=="environ":
+                raise PermissionError("protected")
+            return read(path)
+        with patch.object(Path,"read_bytes",restricted):
+            self.assertFalse(cleanup._process_matches(proc,[b"/game"],{b"123"}))
+            (proc/"comm").write_bytes(b"wine64\n")
+            with self.assertRaises(ValueError):
+                cleanup._process_matches(proc,[b"/game"],{b"123"})
+            (proc/"cmdline").write_bytes(b"/game/Game.exe\0")
+            self.assertTrue(cleanup._process_matches(proc,[b"/game"],{b"123"}))
+
+    def test_process_with_exact_appid_is_running(self):
+        proc=self.home/"12345"
+        proc.mkdir()
+        (proc/"environ").write_bytes(b"SteamAppId=2147483649\0")
+        self.assertTrue(cleanup._process_matches(proc,[b"/game"],{b"2147483649"}))

@@ -151,10 +151,70 @@ def _idle(installer, key):
             raise ValueError("Cancel the active GOG download before uninstalling.")
 
 
+def _process_matches(proc, folders, ids):
+    """Positive game evidence; unrelated protected desktop processes are normal."""
+    def under(value):
+        value = value.strip(b'"').removesuffix(b" (deleted)")
+        if any(value == p or value.startswith(p + b"/") for p in folders):
+            return True
+        if value.startswith(b"/"):
+            try:
+                real = os.fsencode(str(Path(os.fsdecode(value)).resolve(strict=False)))
+                return any(real == p or real.startswith(p + b"/") for p in folders)
+            except (OSError, RuntimeError, ValueError):
+                pass
+        return False
+
+    denied = False
+    try:
+        env = (proc / "environ").read_bytes().split(b"\0")
+    except PermissionError:
+        env = []
+        denied = True
+    for value in env:
+        key, _, val = value.partition(b"=")
+        if key in (b"SteamAppId", b"SteamGameId", b"STEAM_COMPAT_APP_ID"):
+            if val in ids or (val.isdigit() and len(val) <= 20 and str(int(val) >> 32).encode() in ids):
+                return True
+        if key in (b"STEAM_COMPAT_DATA_PATH", b"WINEPREFIX", b"STEAM_COMPAT_INSTALL_PATH"):
+            if under(val):
+                return True
+    names = []
+    for name in ("cwd", "exe"):
+        try:
+            value = os.fsencode(os.readlink(proc / name))
+        except (FileNotFoundError, PermissionError, ProcessLookupError):
+            continue
+        if under(value):
+            return True
+        if name == "exe":
+            names.append(value.rsplit(b"/", 1)[-1].lower())
+    try:
+        args = (proc / "cmdline").read_bytes().split(b"\0")
+        if args:
+            names.append(args[0].rsplit(b"/", 1)[-1].lower())
+        if any(under(arg) for arg in args if arg.startswith(b"/")):
+            return True
+    except PermissionError:
+        denied = True
+    try:
+        names.append((proc / "comm").read_bytes().strip().lower())
+    except PermissionError:
+        pass
+    try:
+        cgroup = (proc / "cgroup").read_bytes()
+        if any(re.search(rb"(?:app|steam)[-_.]" + re.escape(i) + rb"(?![0-9])", cgroup, re.I)
+               for i in ids):
+            return True
+    except PermissionError:
+        pass
+    if denied and any(b"wine" in n or b"proton" in n or n.endswith(b".exe") for n in names):
+        raise ValueError("A Wine/Proton process cannot be identified (PID " + proc.name +
+                         "). Close running Windows games and retry.")
+    return False
+
+
 def _running(user, paths, ids):
-    """Check same-UID process environment and actual executable/working directory.
-    No process data is logged or returned. Unknown access fails closed.
-    """
     ids = {str(i).encode() for i in ids} | {str(i - 2**32).encode() for i in ids}
     folders = [os.fsencode(str(p)) for p in paths]
     for proc in Path("/proc").iterdir():
@@ -163,26 +223,8 @@ def _running(user, paths, ids):
         try:
             if proc.stat().st_uid != user.pw_uid:
                 continue
-            try:
-                env = (proc / "environ").read_bytes().split(b"\0")
-            except PermissionError:
-                # Same-UID inaccessible process: cannot guarantee it is idle.
-                raise ValueError("Cannot verify running processes. Close the game and retry.")
-            for value in env:
-                key, _, val = value.partition(b"=")
-                if key in (b"SteamAppId", b"SteamGameId", b"STEAM_COMPAT_APP_ID"):
-                    if val in ids or (val.isdigit() and str(int(val) >> 32).encode() in ids):
-                        return True
-                if key in (b"STEAM_COMPAT_DATA_PATH", b"WINEPREFIX", b"STEAM_COMPAT_INSTALL_PATH"):
-                    if any(val == p or val.startswith(p + b"/") for p in folders):
-                        return True
-            for name in ("cwd", "exe"):
-                try:
-                    value = os.fsencode(os.readlink(proc / name))
-                except (FileNotFoundError, PermissionError, ProcessLookupError):
-                    continue
-                if any(value == p or value.startswith(p + b"/") for p in folders):
-                    return True
+            if _process_matches(proc, folders, ids):
+                return True
         except (FileNotFoundError, ProcessLookupError):
             continue
     return False
@@ -358,6 +400,25 @@ def _discover(installer, launch, gog, steam_cleanup, size_helper, account, produ
         # before begin(), even when the disk record is missing. Never override
         # a conflicting disk record or use a title-based ID guess.
         item["disk_verified"] = bool(matches)
+    # Include same-account duplicate shortcuts ONLY for the exact registered
+    # executable, with an unambiguous ID and no custom launch options.
+    # They appear in the confirmation and require the same live proof.
+    for owner, row in rows:
+        appid = row["appid"]
+        if appid in ids:
+            continue
+        target = _exe_path(row["exe"])
+        original = next((s for s in shortcuts if target == Path(s["exe"])), None)
+        if original is None:
+            continue
+        if (owner != str(int(account)) or not 0x80000000 <= appid <= 0xffffffff
+                or sum(1 for _, s in rows if s["appid"] == appid) != 1
+                or row.get("launchoptions", "").strip()):
+            raise ValueError("Conflicting duplicate shortcut: " + row["appname"] + " (AppID " + str(appid) + "). Review Steam Properties.")
+        shortcuts.append({"app_id": appid, "exe": original["exe"],
+                          "aliases": sorted(set(original["aliases"] + [row["exe"].strip().strip('"')])),
+                          "disk_verified": True, "duplicate": True, "name": row["appname"]})
+        ids.add(appid)
     records = []
     for root in roots:
         for appid in ids:
@@ -379,7 +440,9 @@ def _discover(installer, launch, gog, steam_cleanup, size_helper, account, produ
         for path in games + [Path(r["path"]) for r in records]:
             if (exe == str(path) or exe.startswith(str(path) + "/") or str(path) in options
                     or (resolved_exe is not None and resolved_exe.is_relative_to(path))):
-                raise ValueError("Another Steam shortcut references a cleanup target.")
+                raise ValueError("Shared cleanup target: " + row["appname"] +
+                                 " (AppID " + str(row["appid"]) + ") references " + str(path) +
+                                 ". Review Steam Properties before uninstalling.")
     if _present(config):
         # Config suffix is a hash of the exact original install folder.
         # A suffix not corresponding to a visible owned folder may belong

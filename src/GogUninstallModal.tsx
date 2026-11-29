@@ -29,7 +29,12 @@ export function GogUninstallModal({title,plan,onConfirm,closeModal}:{
             <span>{i.path}</span><b>{size(i.bytes)}</b>
           </div>)}
         </div>)}
-        {plan.shortcuts.length>0&&<div>Steam shortcut &amp; Proton assignment · {plan.shortcuts.length}</div>}
+        {plan.shortcuts.length>0&&<div>
+          <strong>Steam shortcuts &amp; Proton assignments · {plan.shortcuts.length}</strong>
+          {plan.shortcuts.map(s=><div className="gl-gog-uninstall-path" key={s.app_id}>
+            <span>{s.name||title} · AppID {s.app_id}{s.duplicate?" · Duplicate":""}</span>
+          </div>)}
+        </div>}
       </div>
       <div className="gl-gog-dialog-size"><span>Estimated data size</span>
         <strong>{plan.items.some(i=>i.bytes===null)?"At least ":""}{size(bytes)}</strong></div>
