@@ -72,7 +72,7 @@ test("legacy Compact preference cannot reapply the removed native CSS",()=>{
   assert.match(runtime,/if\(enabled\)throw new Error\("Experimental Compact Game Details was retired"\)/);
   assert.match(controller,/if\(enabled\)throw new Error\("Compact Game Details has been retired"\)/);
   assert.doesNotMatch(panel,/checked=\{current\.compactDetails\}/);
-  assert.match(runtime,/const STYLE_REVISION = "91"/);
+  assert.match(runtime,/const STYLE_REVISION = "92"/);
   // Original pre-Compact Midnight CSS may still style Steam game details.
   assert.match(read("system-theme/game-details-midnight.css"),/appdetailsplaysection_PlayBar/);
 });

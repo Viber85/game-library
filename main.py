@@ -353,6 +353,7 @@ def _builtin_theme_bundle(theme_id):
                                   palette.group(0) if filename == "shared.css" else None)
             for filename in files
         ]
+        chunks += [read_css("focus-outline-common.css"), read_css("focus-outline-" + scope + ".css")]
         result[scope] = "\n".join(chunks)
         if len(result[scope]) >= 100_000:
             raise ValueError("Native theme exceeds the existing CSS size budget")

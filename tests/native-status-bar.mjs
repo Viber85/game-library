@@ -41,7 +41,7 @@ test("Previous native focus and controller behavior are unchanged",()=>{
   assert.match(dash,/if\(mode==="grid"\)\{moveInGrid\(index,button\);return;\}/);
   assert.match(dash,/onGamepadFocus=\{onSelect\}/);
   assert.match(read("system-theme/settings-gamepad-focus.css"),/background:#163a5e !important/);
-  assert.match(read("src/builtinThemeRuntime.ts"),/const STYLE_REVISION = "91"/);
+  assert.match(read("src/builtinThemeRuntime.ts"),/const STYLE_REVISION = "92"/);
 });
 
 test("Clean Midnight status bar has one surface, no full width decorative header",()=>{
