@@ -277,11 +277,13 @@ def _builtin_theme_bundle(theme_id):
             "settings-special.css", "settings-focus.css",
             "decky-settings.css",
             "settings-gamepad-focus.css",
+            "clean-midnight-common.css", "clean-midnight-main.css",
         ),
         "overlay": (
             "shared.css", "buttons.css", "menus.css", "running-menu.css",
             "steam-input.css", "qam.css", "dialogs.css",
             "volume.css", "power-menu.css",
+            "clean-midnight-common.css", "clean-midnight-overlay.css",
         ),
     }
     result = {}

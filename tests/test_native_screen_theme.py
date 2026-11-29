@@ -57,6 +57,22 @@ class NativeSteamScreenThemeTests(unittest.TestCase):
             self.assertNotIn("display:none", css)
             self.assertNotIn("position:fixed", css)
 
+    def test_clean_midnight_layers_are_last_and_keep_native_scopes(self):
+        css = main._builtin_theme_bundle("midnight")["css"]
+        root = main.BASE / "system-theme"
+        common = (root / "clean-midnight-common.css").read_text(encoding="utf-8")
+        for scope in ("main", "overlay"):
+            extra = (root / ("clean-midnight-" + scope + ".css")).read_text(encoding="utf-8")
+            self.assertTrue(css[scope].endswith(common + "\n" + extra))
+            self.assertIn("--glm-accent:#74d4f4", common)
+            self.assertIn("--glm-focus:#d8f4ff", common)
+            self.assertIn("background:var(--glm-panel-hover)", extra)
+            self.assertNotIn("pointer-events:", common + extra)
+            self.assertNotIn("display:none", common + extra)
+            self.assertNotIn("position:fixed", common + extra)
+        self.assertNotIn("quickaccessmenu_", (root / "clean-midnight-main.css").read_text(encoding="utf-8"))
+        self.assertNotIn("gamepadpagedsettings_", (root / "clean-midnight-overlay.css").read_text(encoding="utf-8"))
+
     def test_missing_file_fails_closed_without_unsafe_external_paths(self):
         with self.assertRaises(ValueError):
             main._builtin_theme_bundle("../untrusted")

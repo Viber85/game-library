@@ -3165,12 +3165,63 @@ html:has(.gl-root.gl-own-status-only) #header {
   background:var(--gl-clean-raised);box-shadow:inset 0 0 0 2px var(--gl-clean-focus);
 }
 .gl-root .gl-rail-label {background:#263340;border-color:#536473;border-radius:6px;box-shadow:none;}
+/* Header titles sit on the artwork contrast scrim, not a full-width card.
+ * All shared status controls have one compact neutral background. */
 .gl-root .gl-main > .gl-header.gl-library-topbar,
-.gl-root .gl-details-top,
-.gl-root .gl-topbar-status {
-  background:#17212b;border-color:#344251;border-radius:8px;
+.gl-root .gl-details-top {
+  background:transparent;border:0;border-radius:0;
   box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
 }
+.gl-root .gl-main .gl-topbar-status,
+.gl-root .gl-details-top .gl-topbar-status,
+.gl-root .gl-topbar-status {
+  background:#111922;border:1px solid #344251;border-radius:6px;
+  box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  flex:0 0 auto;width:max-content;max-width:100%;gap:5px;
+  padding:3px 7px;align-items:center;white-space:nowrap;
+}
+.gl-root .gl-topbar-current {color:#f4f7fa;text-shadow:none;font-weight:650;}
+.gl-root .gl-topbar-status :is(.gl-topbar-icon,.gl-topbar-battery,.gl-topbar-avatar) {
+  height:30px;border-radius:4px;color:#e3ebf1;background:transparent;
+  box-shadow:none;
+}
+.gl-root .gl-topbar-status .gl-topbar-icon {width:28px;font-size:19px;}
+.gl-root .gl-topbar-status .gl-topbar-battery {gap:2px;padding:0 3px;}
+.gl-root .gl-topbar-status .gl-topbar-battery-icon {font-size:22px;}
+.gl-root .gl-topbar-status .gl-topbar-battery-percent,
+.gl-root .gl-topbar-status .gl-topbar-clock {
+  font-size:13px;font-weight:600;color:#f4f7fa;font-variant-numeric:tabular-nums;
+}
+.gl-root .gl-topbar-status .gl-topbar-clock {min-width:0;padding:0 3px;}
+.gl-root .gl-topbar-status .gl-topbar-avatar {width:30px;border-radius:50%;}
+.gl-root .gl-topbar-status .gl-topbar-avatar img {border-radius:50%;}
+.gl-root .gl-topbar-status :is(.gl-topbar-icon,.gl-topbar-battery,.gl-topbar-avatar):is(.gl-focused,.gpfocus,:focus-visible) {
+  background:#263340;box-shadow:inset 0 0 0 2px var(--gl-clean-focus);
+  outline:none;
+}
+.gl-root .gl-topbar-status :is(.gl-topbar-icon,.gl-topbar-battery,.gl-topbar-avatar):hover:not(.gl-focused):not(.gpfocus):not(:focus-visible) {
+  background:#263340;box-shadow:none;
+}
+.gl-root .gl-main .gl-topbar-search {
+  background:#111922;border:1px solid #344251;border-radius:6px;box-shadow:none;
+}
+.gl-root .gl-main .gl-topbar-search:is(.gl-focused,.gpfocus,:focus-visible) {
+  box-shadow:inset 0 0 0 2px var(--gl-clean-focus);
+}
+.gl-root .gl-scene-shade {
+  background:
+    linear-gradient(180deg,#10151d 0%,rgba(16,21,29,.92) 7%,rgba(16,21,29,.50) 17%,transparent 36%),
+    linear-gradient(90deg,rgba(16,21,29,.98) 0%,rgba(16,21,29,.86) 26%,rgba(16,21,29,.48) 53%,transparent 100%),
+    linear-gradient(0deg,#10151d 0%,rgba(16,21,29,.4) 25%,transparent 55%);
+}
+@media(max-width:850px){
+  .gl-root .gl-main .gl-topbar-status,.gl-root .gl-details-top .gl-topbar-status {gap:2px;padding:2px 4px;}
+  .gl-root .gl-topbar-status .gl-topbar-icon {width:22px;font-size:17px;}
+  .gl-root .gl-topbar-status :is(.gl-topbar-icon,.gl-topbar-battery,.gl-topbar-avatar) {height:26px;}
+  .gl-root .gl-topbar-status .gl-topbar-avatar {width:26px;}
+  .gl-root .gl-topbar-status .gl-topbar-battery-percent,.gl-root .gl-topbar-status .gl-topbar-clock {font-size:11px;}
+}
+
 .gl-root .gl-filterbar :is(.gl-pill,.gl-sort) {
   background:#1b2430;color:#dbe5ed;border:1px solid #344251;
   border-radius:6px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;

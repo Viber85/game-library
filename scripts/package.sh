@@ -60,6 +60,9 @@ unzip -Z1 "$output" | grep -qx 'game-library/nonsteam_size.py'
 unzip -Z1 "$output" | grep -qx 'game-library/system_status.py'
 unzip -Z1 "$output" | grep -qx 'game-library/steam_cancel_cleanup.py'
 unzip -Z1 "$output" | grep -qx 'game-library/system-theme/shared.css'
+for clean in common main overlay; do
+  unzip -Z1 "$output" | grep -qx "game-library/system-theme/clean-midnight-$clean.css"
+done
 unzip -Z1 "$output" | grep -qx 'game-library/system-theme/qam.css'
 unzip -Z1 "$output" | grep -qx 'game-library/system-theme/settings.css'
 unzip -Z1 "$output" | grep -qx 'game-library/system-theme/game-details.css'
