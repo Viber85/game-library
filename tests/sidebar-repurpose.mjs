@@ -56,7 +56,7 @@ test("Appearance is a theme-only hub; artwork and updates are managed in Plugin 
   assert.match(css,/\.gl-root \.gl-appearance-theme-option\.gl-focused/);
   const settings=read("src/PluginSettingsPage.tsx");
   assert.match(settings,/<SteamGridDBPanel\/>/);
-  assert.match(settings,/<UpdatesPanel\/>/);
+  assert.match(settings,/<UpdatesPanel standalone\/>/);
 });
 
 test("Decky retains enable switches and diagnostics without duplicated theme/tool panels",()=>{
