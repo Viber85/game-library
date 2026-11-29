@@ -3066,49 +3066,51 @@ html:has(.gl-root.gl-own-status-only) #header {
 
 /* Unified Steam/GOG game options: same compact geometry for both levels. */
 .gl-unified-context-modal{
-  max-width:min(420px,90vw);
+  width:min(292px,calc(100vw - 28px)) !important;
+  min-width:0 !important;max-width:min(292px,calc(100vw - 28px)) !important;
+  padding:0 !important;box-sizing:border-box;
   margin-inline:auto;
 }
 .gl-unified-context{
-  width:min(390px,85vw);
+  width:100%;max-width:100%;min-width:0;
   max-height:min(78vh,650px);
-  display:flex;flex-direction:column;gap:5px;
-  padding:8px 12px 9px;
+  display:flex;flex-direction:column;gap:3px;
+  padding:6px 8px;
   margin-inline:auto;
   color:#ebf9ff;
   box-sizing:border-box;overflow-y:auto;
 }
 .gl-unified-context-heading{
   position:relative;display:flex;align-items:center;justify-content:center;
-  text-align:center;gap:8px;
-  margin-bottom:5px;padding:3px 30px 5px;
+  text-align:center;gap:4px;
+  margin-bottom:3px;padding:1px 24px 3px;
 }
 .gl-unified-context-heading strong{
-  display:block;font-size:18px;line-height:1.25;color:#effaff;
+  display:block;font-size:16px;line-height:1.25;color:#effaff;
   overflow-wrap:anywhere;
 }
 .gl-unified-context-eyebrow{
   font-size:10px;font-weight:700;letter-spacing:.1em;
-  color:#90bbd1;margin-bottom:4px;
+  color:#90bbd1;margin-bottom:2px;
 }
 .gl-unified-context-items,
 .gl-unified-context-collections,
 .gl-unified-context-section{
-  display:flex;flex-direction:column;gap:4px;
+  display:flex;flex-direction:column;gap:3px;
 }
 .gl-unified-context .gl-unified-context-item{
   position:relative;display:flex;align-items:center;justify-content:center;
-  width:84%;max-width:84%;align-self:center;margin-inline:auto;
-  height:44px;min-height:44px;box-sizing:border-box;
-  padding:4px 34px;gap:0;text-align:center;
+  width:100%;max-width:100%;align-self:center;margin-inline:auto;
+  min-height:36px;height:auto;box-sizing:border-box;
+  padding:4px 28px;gap:0;text-align:center;
   border:1px solid rgba(101,165,204,.26);
   background:rgba(20,54,78,.92);
   color:#e7f7ff;border-radius:9px;
-  font-size:13px;line-height:1.2;font-weight:700;cursor:pointer;
+  font-size:13px;line-height:1.25;font-weight:600;cursor:pointer;
 }
 .gl-unified-context-item>svg{
-  position:absolute;left:16px;top:50%;transform:translateY(-50%);
-  width:19px;height:19px;flex-shrink:0;color:#83d7ed;
+  position:absolute;left:9px;top:50%;transform:translateY(-50%);
+  width:17px;height:17px;flex-shrink:0;color:#83d7ed;
 }
 .gl-unified-context-item span{
   display:block;flex:0 1 auto;min-width:0;
@@ -3116,7 +3118,7 @@ html:has(.gl-root.gl-own-status-only) #header {
 }
 .gl-unified-context-item .gl-unified-context-more,
 .gl-unified-context-item .gl-unified-context-selected{
-  left:auto;right:18px;margin:0;color:#5ee9e9;
+  left:auto;right:9px;margin:0;color:#5ee9e9;
 }
 .gl-unified-context .gpfocus,
 .gl-unified-context .gl-focused,
@@ -3127,15 +3129,15 @@ html:has(.gl-root.gl-own-status-only) #header {
 .gl-unified-context-back{
   position:absolute;left:0;top:50%;transform:translateY(-50%);
   display:flex;align-items:center;justify-content:center;
-  width:29px;height:29px;padding:3px;border-radius:8px;
+  width:24px;height:24px;padding:2px;border-radius:8px;
 }
 .gl-unified-context-group{
   font-size:11px;color:#96c9e6;font-weight:700;
   letter-spacing:.06em;text-transform:uppercase;
-  text-align:center;padding:8px 4px 2px;
+  text-align:center;padding:5px 2px 1px;
 }
 .gl-unified-context-empty{
-  padding:8px;text-align:center;font-size:12px;color:#a8c4d6;
+  padding:4px;text-align:center;font-size:12px;color:#a8c4d6;
 }
 .gl-unified-context-error{
   background:#5a2636;color:#ffdce6;border-radius:8px;
@@ -3143,7 +3145,7 @@ html:has(.gl-root.gl-own-status-only) #header {
 }
 .gl-unified-context-hint{
   font-size:10px;color:#90b3c9;opacity:.8;
-  text-align:center;margin-top:5px;
+  text-align:center;margin-top:2px;
 }
 
 
@@ -3261,8 +3263,8 @@ html:has(.gl-root.gl-own-status-only) #header {
 .gl-unified-context .gl-unified-context-group {
   letter-spacing:normal;text-transform:none;color:#aebcca;
 }
-.gl-unified-context :is(.gpfocus,.gl-focused,:focus-visible) {
-  outline:2px solid #d8f4ff!important;outline-offset:1px;
+ .gl-unified-context :is(.gpfocus,.gl-focused,:focus-visible) {
+  outline:2px solid #d8f4ff!important;outline-offset:-2px;
   background:#344657;box-shadow:none;
 }
 .gl-gog-install-dialog :is(.gl-gog-dialog-size,.gl-gog-dialog-drive,.gl-gog-dialog-existing,.gl-gog-dialog-strategy) {

@@ -32,9 +32,9 @@ test("game cover has no always-on border/glow when idle or merely selected",()=>
 });
 
 test("controller focus gives the poster its existing high contrast ring",()=>{
-  const focused=lastRule(".gl-game.gl-focused .gl-poster");
-  assert.match(focused,/box-shadow:0 0 0 3px #fff,0 0 22px #03a7ff;/);
-  assert.match(css,/\.gl-game\.gl-focused\s*\{\s*transform:translateY\(-2px\)/);
+  const focused=lastRule(".gl-root .gl-game.gl-focused .gl-poster");
+  assert.match(focused,/box-shadow:0 0 0 3px var\(--gl-clean-focus\);/);
+  assert.match(css,/\.gl-root \.gl-game\.gl-focused,\.gl-root \.gl-full-grid \.gl-game\.gl-focused\s*\{\s*transform:none/);
   assert.match(dashboard,/focusClassName="gl-focused"/);
   assert.match(dashboard,/noFocusRing/);
   const posterRules=rules(".gl-poster");
@@ -49,8 +49,8 @@ test("View More tile has no idle/hover glow, only a real focus ring",()=>{
   assert.match(tile,/box-shadow:none;/);
   assert.doesNotMatch(css,/\.gl-view-more\.gl-focused,\.gl-view-more:hover\s*\{/,
     "Hover without controller focus should not activate the glow");
-  const focused=lastRule(".gl-view-more.gl-focused");
-  assert.match(focused,/box-shadow:0 0 0 3px #e9faff,0 0 22px #26b9ff;/);
+  const focused=lastRule(".gl-root .gl-view-more.gl-focused");
+  assert.match(focused,/box-shadow:0 0 0 3px var\(--gl-clean-focus\);/);
   assert.match(dashboard,/className="gl-view-more" noFocusRing focusClassName="gl-focused"/);
 });
 

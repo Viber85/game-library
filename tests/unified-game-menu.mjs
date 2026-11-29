@@ -76,14 +76,24 @@ test("compact menu is centered and both main actions and collections use same ro
   assert.match(styles,/\.gl-unified-context-modal\{[\s\S]*?margin-inline:auto/);
   assert.match(styles,/\.gl-unified-context-heading\{[\s\S]*?justify-content:center/);
   assert.match(styles,/\.gl-unified-context-heading\{[\s\S]*?text-align:center/);
-  assert.match(styles,/\.gl-unified-context \.gl-unified-context-item\{[\s\S]*?height:44px;min-height:44px;box-sizing:border-box/);
+  assert.match(styles,/\.gl-unified-context \.gl-unified-context-item\{[\s\S]*?min-height:36px;height:auto;box-sizing:border-box/);
   assert.match(styles,/\.gl-unified-context-item span\{[\s\S]*?text-align:center/);
-  assert.match(styles,/\.gl-unified-context-item>svg\{[\s\S]*?position:absolute;left:16px/);
-  assert.match(styles,/\.gl-unified-context \.gl-unified-context-item\{[\s\S]*?width:84%;max-width:84%;align-self:center;margin-inline:auto/);
-  assert.match(styles,/\.gl-unified-context-item \.gl-unified-context-selected\{[\s\S]*?right:18px/);
+  assert.match(styles,/\.gl-unified-context-item>svg\{[\s\S]*?position:absolute;left:9px/);
+  assert.match(styles,/\.gl-unified-context \.gl-unified-context-item\{[\s\S]*?width:100%;max-width:100%;align-self:center;margin-inline:auto/);
+  assert.match(styles,/\.gl-unified-context-item \.gl-unified-context-selected\{[\s\S]*?right:9px/);
   assert.match(styles,/\.gl-unified-context-group\{[\s\S]*?text-align:center/);
-  assert.match(styles,/\.gl-unified-context-section\{[\s\S]*?gap:4px/);
+  assert.match(styles,/\.gl-unified-context-section\{[\s\S]*?gap:3px/);
   assert.equal((menu.match(/className="gl-unified-context-item"/g)||[]).length,2,
     "main and collection rows share the same compact class");
   assert.doesNotMatch(styles,/padding:11px 12px;min-height:44px/);
+});
+
+test("Start menu constrains the modal itself and removes redundant gutters",()=>{
+  const host=styles.match(/\.gl-unified-context-modal\{([^}]+)\}/)?.[1]??"";
+  const body=styles.match(/\.gl-unified-context\{([^}]+)\}/)?.[1]??"";
+  assert.ok(host.includes("width:min(292px,calc(100vw - 28px)) !important"));
+  assert.ok(host.includes("min-width:0 !important"));
+  assert.ok(host.includes("padding:0 !important"));
+  assert.ok(body.includes("width:100%;max-width:100%;min-width:0"));
+  assert.ok(body.includes("padding:6px 8px"));
 });
