@@ -128,7 +128,7 @@ export function GogIntegrationPanel(){
       handheld's private Wi-Fi address. Authentication is performed by GOG in
       your phone browser; the one-use authorization code is sent over that
       local network. Game Library never asks for or receives your password.
-      Installation and launching come in a later phase.
+      Install, launch and uninstall supported GOG games from Game Details.
     </div></PanelSectionRow>
     {notice&&<PanelSectionRow><div style={{color:"#b9ebd2",fontSize:12}}>{notice}</div></PanelSectionRow>}
     {error&&<PanelSectionRow><div role="alert" style={{color:"#ffafb8",fontSize:12}}>{error}</div></PanelSectionRow>}

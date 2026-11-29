@@ -24,6 +24,7 @@ _PINNED_HASH = "2aa2b59c83d3bfbe7b60ead91c6297b263b5d1e6c233a04b7409bafe26738f02
 _LOCK = threading.RLock()
 _JOBS = {}
 _STATES = {}
+_UNINSTALLING = set()
 
 
 def _account_and_game(gog, account, product):
@@ -401,6 +402,8 @@ def start(gog, base, account, product, location, mode="new"):
             return {"ok": False, "reason": "Unknown GOG download operation."}
         key = (account, product)
         with _LOCK:
+            if key in _UNINSTALLING:
+                return {"ok": False, "reason": "Finish GOG uninstall cleanup first."}
             if key in _JOBS or _STATES.get(key, {}).get("status") in ("starting", "downloading", "paused"):
                 return {"ok": False, "reason": "This GOG game is already downloading."}
         plan = _preflight(gog, base, account, product)
@@ -438,11 +441,13 @@ def start(gog, base, account, product, location, mode="new"):
             return {"ok": False, "reason": "Could not create a unique GOG installation directory."}
         binary = _gogdl(base)
         auth, user = _auth_file(gog, account)
-        _mark_download(game, account, product, user)
-        config_dir = _config_for_download(account, product, game, user)
         with _LOCK:
+            if key in _UNINSTALLING:
+                return {"ok": False, "reason": "Finish GOG uninstall cleanup first."}
             if key in _JOBS or _STATES.get(key, {}).get("status") in ("starting", "downloading", "paused"):
                 return {"ok": False, "reason": "This GOG game is already downloading."}
+            _mark_download(game, account, product, user)
+            config_dir = _config_for_download(account, product, game, user)
             _STATES[key] = {"status": "starting", "percent": 0.0,
                             "operation": mode,
                             "written_bytes": None, "total_bytes": None,

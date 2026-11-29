@@ -20,6 +20,8 @@ import {preflightGogInstall,startGogInstall,getGogInstallStatus,cancelGogInstall
   type GogInstallMode,type GogInstallState} from "./gogInstallRequests";
 import {GogInstallModal} from "./GogInstallModal";
 import {GogLaunchModal} from "./GogLaunchModal";
+import {GogUninstallModal} from "./GogUninstallModal";
+import {prepareGogUninstall,uninstallGogGame} from "./gogUninstallRequests";
 import {inspectGogLaunch,type GogLaunchInfo} from "./gogLaunchRequests";
 import {configureGogPlay,playGogShortcut} from "./gogSteamShortcut";
 import {validHltbGameUrl} from "./gameDetailsLinks";
@@ -377,6 +379,23 @@ export function SharedLibraryDetails({
     else toaster.toast({title:"Controller Settings",
       body:"Complete Set up Play first to create this game's Steam shortcut."});
   };
+  const openGogUninstall=()=>{
+    if(game.store!=="gog"||!gogAccountId||installBusy||launchBusy||isDownloading)return;
+    setInstallBusy(true);setInstallError("");
+    void prepareGogUninstall(gogAccountId,game.storeId).then(plan=>{
+      if(!plan.ok)throw Error(plan.reason||"No verified uninstall targets found.");
+      showModal(<GogUninstallModal title={game.title} plan={plan}
+        onConfirm={async()=>{
+          setInstallBusy(true);
+          try{
+            await uninstallGogGame(gogAccountId,game.storeId,plan);
+            setLaunchInfo(null);setInstallSnapshot({status:"idle"});setInstallError("");
+            toaster.toast({title:"GOG cleanup complete",body:game.title+" · verified local targets removed."});
+          }finally{setInstallBusy(false);}
+        }}/>);
+    }).catch(e=>setInstallError(e instanceof Error?e.message:"Uninstall unavailable."))
+      .finally(()=>setInstallBusy(false));
+  };
   const openGogOptions=()=>{
     showModal(<UnifiedGameContextMenu title={game.title} store="gog"
       appId={gogShortcutAppId} primaryLabel={
@@ -386,6 +405,7 @@ export function SharedLibraryDetails({
       onPrimary={gogReady?playGogGame:
         gogDownloaded?openGogLaunchSetup:openInstall}
       onController={openGogController}
+      onUninstall={!isDownloading?openGogUninstall:undefined}
       onArtwork={typeof gogShortcutAppId==="number"&&onOpenArtwork?
         ()=>onOpenArtwork(gogShortcutAppId):undefined}/>);
   };

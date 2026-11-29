@@ -90,6 +90,22 @@ def _load_gog_proton():
 _GOG_LAUNCH_MODULE = None
 
 
+_GOG_UNINSTALL_MODULE = None
+
+
+def _load_gog_uninstall():
+    global _GOG_UNINSTALL_MODULE
+    if _GOG_UNINSTALL_MODULE is None:
+        spec = importlib.util.spec_from_file_location(
+            "game_library_gog_uninstall", str(BASE / "gog_uninstall.py"))
+        if spec is None or spec.loader is None:
+            raise RuntimeError("GOG uninstall module is missing.")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _GOG_UNINSTALL_MODULE = module
+    return _GOG_UNINSTALL_MODULE
+
+
 def _load_gog_launch():
     global _GOG_LAUNCH_MODULE
     if _GOG_LAUNCH_MODULE is None:
@@ -676,6 +692,23 @@ class Plugin:
         """Start a local GOG-only downloader, never Steam's native installer."""
         return await asyncio.to_thread(
             _load_gog_install().start, _load_gog(), BASE, account_id, product_id, location, mode)
+
+    async def prepare_gog_uninstall(self, account_id: str, product_id: str):
+        return await asyncio.to_thread(
+            _load_gog_uninstall().prepare, _load_gog_install(), _load_gog_launch(),
+            _load_gog(), _load_steam_cancel_cleanup(), _load_nonsteam_size(),
+            account_id, product_id)
+
+    async def begin_gog_uninstall(self, account_id: str, product_id: str, token: str):
+        return await asyncio.to_thread(
+            _load_gog_uninstall().begin, _load_gog_install(), _load_gog_launch(),
+            _load_gog(), _load_steam_cancel_cleanup(), _load_nonsteam_size(),
+            account_id, product_id, token)
+
+    async def execute_gog_uninstall(self, account_id: str, product_id: str, token: str):
+        return await asyncio.to_thread(
+            _load_gog_uninstall().execute, _load_gog_install(), _load_gog(),
+            account_id, product_id, token)
 
     async def get_gog_install_status(self, account_id: str, product_id: str):
         return _load_gog_install().snapshot(account_id, product_id)

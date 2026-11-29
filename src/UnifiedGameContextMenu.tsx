@@ -3,7 +3,7 @@ import {Focusable,ModalRoot,Navigation} from "@decky/ui";
 import {toaster} from "@decky/api";
 import {
   MdArrowBack,MdDownload,MdPlayArrow,MdFolder,MdSportsEsports,MdImage,
-  MdSettings,MdCheck,MdChevronRight,
+  MdSettings,MdCheck,MdChevronRight,MdDeleteOutline,
 } from "react-icons/md";
 import {canonicalSteamAppId} from "./launchGame";
 import {
@@ -19,6 +19,7 @@ type Props={
   onController:()=>void;
   onArtwork?:()=>void;
   onProperties?:()=>void;
+  onUninstall?:()=>void;
   closeModal?:()=>void;
 };
 type Apps={OpenAppSettingsDialog?:(appId:number,section:string)=>void};
@@ -61,7 +62,7 @@ const missingShortcut=(name:string)=>toaster.toast({
 
 export function UnifiedGameContextMenu({
   title,store,appId,primaryLabel,onPrimary,onController,onArtwork,
-  onProperties,closeModal,
+  onProperties,onUninstall,closeModal,
 }:Props){
   const [page,setPage]=useState<"main"|"collections">("main");
   const [choices,setChoices]=useState<CollectionChoice[]>([]);
@@ -129,6 +130,7 @@ export function UnifiedGameContextMenu({
     {key:"controller",label:"Controller Settings",icon:MdSportsEsports,action:controller},
     {key:"artwork",label:"Change Artwork",icon:MdImage,action:artwork},
     {key:"properties",label:"Game Properties",icon:MdSettings,action:properties},
+    ...(store==="gog"&&onUninstall?[{key:"uninstall",label:"Uninstall / clean leftovers",icon:MdDeleteOutline,action:()=>choose(onUninstall),chevron:false}]:[]),
   ];
   return <ModalRoot onCancel={goBack} className="gl-unified-context-modal">
     <div className="gl-unified-context" aria-label="Game context menu">

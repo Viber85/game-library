@@ -3497,4 +3497,15 @@ html:has(.gl-root.gl-own-status-only) #header {
   background:linear-gradient(120deg,#10151d 0 45%,#1b2430 45% 75%,#74d4f4 75%)!important;
 }
 
+
+/* GOG uninstall — exact paths, compact confirmation, destructive action. */
+.gl-gog-uninstall {max-height:85vh;overflow:auto;}
+.gl-gog-uninstall-list {display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow:auto;}
+.gl-gog-uninstall-list>div {padding:7px 0;border-bottom:1px solid #344251;}
+.gl-gog-uninstall-path {display:flex;gap:8px;align-items:start;font-size:11px;color:#aebcca;margin-top:4px;}
+.gl-gog-uninstall-path span {flex:1;min-width:0;overflow-wrap:anywhere;}
+.gl-gog-uninstall-path b {white-space:nowrap;}
+.gl-gog-uninstall-warning {color:#e5b871;display:flex;align-items:start;gap:6px;font-size:12px;}
+.gl-gog-uninstall .gl-gog-uninstall-confirm {background:#51282e;color:#ffc4cb;border-color:#b16c77;}
+.gl-gog-uninstall .gl-gog-dialog-error {white-space:pre-wrap;overflow-wrap:anywhere;}
 `;
