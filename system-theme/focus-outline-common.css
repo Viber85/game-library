@@ -1,3 +1,6 @@
 /* Native shared focus (main and overlay). No focus style on arbitrary Panels. */
 html:root :is(button.DialogButton,[class*="gamepaddialog_Button_"],[class*="gamepaddropdown_DropDownControlButton_"]):not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)):is(.gpfocus,:focus-visible) {outline:2px solid var(--glm-focus) !important;outline-offset:-2px !important;box-shadow:none !important;border-radius:6px !important;animation-name:none !important;}
 html:root :is([class*="gamepadcontextmenu_contextMenuItem_"],[class*="basiccontextmenu_contextMenuItem_"],.BasicUIContextMenu [role="menuitem"]):is(.gpfocus,.gpfocuswithin,:focus-visible,[class*="gamepadcontextmenu_Focused_"],[class*="basiccontextmenu_Focused_"]) {outline:2px solid var(--glm-focus) !important;outline-offset:-2px !important;box-shadow:none !important;border-radius:6px !important;animation-name:none !important;}
+
+/* Shared status and action bar: same surface in every native window. */
+html:root :is(#header,#Footer){background-color:var(--glm-bg-deep) !important;background-image:none !important;color:var(--glm-text) !important;}

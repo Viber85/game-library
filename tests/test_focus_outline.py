@@ -30,3 +30,18 @@ class FocusOutlineTests(unittest.TestCase):
         self.assertIn('outline:none !important', composite)
         self.assertNotIn("background:", composite)
         self.assertNotIn("pointer-events:", composite)
+
+    def test_unified_menu_palette_is_scoped_and_preserves_focus(self):
+        css = main._builtin_theme_bundle("midnight")["css"]
+        for scope in ("main", "overlay"):
+            self.assertIn("/* Unified palette:", css[scope])
+            self.assertIn("background-color:var(--glm-bg-deep) !important", css[scope])
+            self.assertLess(len(css[scope]), 100000)
+        self.assertIn("background-color:var(--glm-bg) !important", css["main"])
+        self.assertIn("background-color:var(--glm-panel-raised) !important", css["overlay"])
+        dashboard = (main.BASE / "src/theme.ts").read_text()
+        patch = dashboard.split("/* v0.6.11-test.72", 1)[1]
+        self.assertIn(".gl-root.gl-nav-expanded .gl-sidebar", patch)
+        self.assertIn(".gl-plugin-setting-row", patch)
+        self.assertIn("background:var(--gl-surface)!important", patch)
+        self.assertIn("outline:2px solid var(--gl-clean-focus)!important", patch)

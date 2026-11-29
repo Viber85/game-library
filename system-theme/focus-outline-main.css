@@ -1,3 +1,17 @@
+/* Unified palette: native Settings and Decky Settings canvases and controls. */
+html:root :is(#GamepadUI_Full_Root,.BasicUI) :is([class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"],[data-glm-settings-main]){background-color:var(--glm-bg) !important;background-image:none !important;color:var(--glm-text) !important;}
+
+html:root[data-glm-settings-root] [data-glm-settings-main],html:root:has(.BasicUI .PageListColumn):has(.BasicUI .DialogControlsSection) .BasicUI .DialogControlsSection{background-color:var(--glm-bg) !important;background-image:none !important;color:var(--glm-text) !important;}
+
+html:root :is(#GamepadUI_Full_Root,.BasicUI) .PageListColumn,html:root .Panel.Focusable:has(> .PageListColumn),html:root .Panel.Focusable:has(> .PageListColumn) > .PageListColumn{background-color:var(--glm-bg-deep) !important;background-image:none !important;color:var(--glm-text) !important;}
+
+html:root :is(#GamepadUI_Full_Root,.BasicUI) .PageListColumn :is([class*="gamepadpagedsettings_PagedSettingsDialog_PageListItem_"],[role="tab"],.Panel){background-color:var(--glm-bg-deep) !important;background-image:none !important;color:var(--glm-text) !important;}
+
+html:root :is(#GamepadUI_Full_Root,.BasicUI) :is([class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"],.DialogControlsSection,[data-glm-settings-main]) :is([class*="gamepaddialog_Field_"],[class*="eKmEXJCm_"],[data-glm-settings-row],[data-glm-settings-special-row]){background-color:var(--glm-panel) !important;background-image:none !important;color:var(--glm-text) !important;}
+
+html:root :is(#GamepadUI_Full_Root,.BasicUI) :is([class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"],.DialogControlsSection,[data-glm-settings-main]) :is(button.DialogButton,[class*="gamepaddropdown_DropDownControlButton_"]):not(.Primary){background-color:var(--glm-panel-raised) !important;background-image:none !important;color:var(--glm-text) !important;}
+
+html:root :is(#GamepadUI_Full_Root,.BasicUI) :is([class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"],.DialogControlsSection,[data-glm-settings-main]) :is([data-glm-settings-row-part],[data-glm-settings-special-part]){background:transparent !important;background-image:none !important;}
 /* Final native Settings focus paint. Only real rows and controls, never a whole page.
  * Outline remains inset and visible at scroll edges. Selection is not focus.
  * Keep native toggle/slider values, disabled states, and controller events. */

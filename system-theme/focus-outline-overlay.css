@@ -1,3 +1,12 @@
+/* Unified palette: native menu and QAM containers, never an overlay root. */
+html:root :is(#MainNavMenuContainer,[class*="mainmenu_Menu_"],[class*="mainmenu_MainMenu_"],[class*="mainmenuapprunning_NavigationColumn_"]){background-color:var(--glm-bg-deep) !important;background-image:none !important;color:var(--glm-text) !important;}
+
+html:root :is([class*="mainmenuapprunning_AppColumn_"],[class*="quickaccessmenu_TabGroupPanel_"],[class*="quickaccessmenu_TabContentColumn_"]){background-color:var(--glm-panel) !important;background-image:none !important;color:var(--glm-text) !important;}
+
+html:root :is(#QuickAccess-Menu,[class*="quickaccessmenu_Menu_"],[class*="quickaccessmenu_Tabs_"],[class*="quickaccessmenu_Title_"],[class*="quickaccessmenu_PanelOuterNav_"]){background-color:var(--glm-bg-deep) !important;background-image:none !important;color:var(--glm-text) !important;}
+
+html:root :is(#QuickAccess-Menu,[class*="quickaccessmenu_TabGroupPanel_"],[class*="quickaccessmenu_TabContentColumn_"]) :is(button.DialogButton,[class*="gamepaddialog_Button_"],[class*="gamepaddropdown_DropDownControlButton_"]):not(.Primary){background-color:var(--glm-panel-raised) !important;background-image:none !important;color:var(--glm-text) !important;}
+
 /* QAM focus is outline-only. Preserve idle button colors and transparent portal roots. */
 html:root :is(#QuickAccess-Menu,[class*="quickaccessmenu_TabGroupPanel_"],[class*="quickaccessmenu_TabContentColumn_"],.TabContentColumn) :is([class*="gamepaddialog_Field_"],[class~="gamepaddialog_Field"],[class*="eKmEXJCm_"],[class*="gamepaddialog_HighlightOnFocus_"]),
 html:root :is(#QuickAccess-Menu,[class*="quickaccessmenu_TabGroupPanel_"],[class*="quickaccessmenu_TabContentColumn_"],.TabContentColumn) :is([class*="deckypluginlist_PluginRow_"],[role="menuitem"],[role="option"]) {background:transparent !important;background-image:none !important;box-shadow:none !important;}

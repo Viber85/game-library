@@ -3443,4 +3443,58 @@ html:has(.gl-root.gl-own-status-only) #header {
   outline:2px solid #10202b!important;outline-offset:-4px!important;
 }
 
+
+/* v0.6.11-test.72 — one palette for every custom menu and settings surface.
+ * Keep actual artwork, scrims, semantic status colors and control geometry. */
+.gl-root {
+  --gl-bg:#10151d;--gl-surface:#1b2430;--gl-line:#344251;--gl-blue:#74d4f4;
+  --gl-text:#f4f7fa;--gl-muted:#aebcca;--gl-clean-raised:#263340;
+  background:var(--gl-bg)!important;color:var(--gl-text);
+}
+.gl-root .gl-sidebar,.gl-root.gl-nav-expanded .gl-sidebar {
+  background:#111922!important;border-color:var(--gl-line)!important;
+}
+.gl-root .gl-rail-item {background:transparent!important;color:var(--gl-text);}
+.gl-root .gl-rail-item:is(.gl-focused,.gpfocus,:focus-visible) {
+  background:transparent!important;box-shadow:none!important;
+  outline:2px solid var(--gl-clean-focus)!important;outline-offset:-2px;
+}
+.gl-root.gl-nav-expanded .gl-rail .gl-rail-label {background:transparent!important;border:0!important;}
+.gl-root .gl-main :is(.gl-plugin-settings,.gl-appearance,.gl-tab-manager-page) {
+  background:var(--gl-bg)!important;
+}
+.gl-root .gl-main :is(.gl-plugin-setting-row,.gl-plugin-settings-tool-content,.gl-appearance-card,
+  .gl-appearance-theme-option,.gl-appearance-compact-option,.gl-collections-card,.gl-collections-group,
+  .gl-collections-picker-row,.gl-tab-manager-row,.gl-tab-manager-list,.gl-tab-manager-shell,
+  .gl-details-meta-cell,.gl-details-hltb-cell,.gl-details-download-feedback,.gl-details-download-diagnostics) {
+  background:var(--gl-surface)!important;border-color:var(--gl-line)!important;
+  color:var(--gl-text)!important;box-shadow:none!important;
+}
+.gl-root .gl-main :is(.gl-tab-manager-action,.gl-collections-add,.gl-details-back,.gl-details-secondary,
+  .gl-details-icon-button,.gl-details-download-control,.gl-details-download-fallback) {
+  background:var(--gl-clean-raised)!important;color:var(--gl-text)!important;
+  border-color:var(--gl-line)!important;box-shadow:none!important;
+}
+.gl-root .gl-main :is(.gl-plugin-setting-row,.gl-appearance-theme-option,.gl-appearance-card-heading,
+  .gl-collections-card,.gl-collections-group,.gl-collections-picker-row,.gl-tab-manager-row,
+  .gl-tab-manager-action,.gl-collections-add):is(.gl-focused,.gpfocus,:focus-visible) {
+  outline:2px solid var(--gl-clean-focus)!important;outline-offset:-2px!important;
+  box-shadow:none!important;
+}
+.gl-root .gl-main :is(.gl-tab-manager-primary,.gl-details-primary) {
+  background:var(--gl-blue)!important;color:#10202b!important;border-color:var(--gl-blue)!important;
+}
+.gl-root .gl-main :is(.gl-tab-manager-danger,.gl-details-download-cancel) {
+  background:var(--gl-clean-raised)!important;color:#ef9ba6!important;border-color:#b16c77!important;
+}
+.gl-root .gl-main :is(.gl-appearance-theme-selected,.gl-tab-manager-selected,.gl-collections-selected) {
+  border-color:var(--gl-blue)!important;
+}
+.gl-root .gl-plugin-setting-row span {color:var(--gl-muted);}
+.gl-root .gl-plugin-setting-row > svg {color:var(--gl-muted);}
+.gl-root .gl-plugin-setting-row > svg:is(.gl-setting-toggle-on,.gl-gog-connected-check) {color:var(--gl-blue);}
+.gl-root .gl-appearance-swatch:not(.gl-appearance-swatch-steam) {
+  background:linear-gradient(120deg,#10151d 0 45%,#1b2430 45% 75%,#74d4f4 75%)!important;
+}
+
 `;
