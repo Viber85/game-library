@@ -178,7 +178,7 @@ test("Appearance and Settings keep independently navigable theme and provider to
   assert.doesNotMatch(appearance,/SteamGridDBPanel|UpdatesPanel/);
   assert.match(settings,/<SteamGridDBPanel\/>/);
   assert.match(settings,/<GogIntegrationPanel\/>/);
-  assert.match(settings,/<UpdatesPanel\/>/);
+  assert.match(settings,/<UpdatesPanel standalone\/>/);
   assert.match(settings,/openTool\("steamgriddb"\)/);
   assert.match(settings,/openTool\("updates"\)/);
   assert.match(settings,/GENERAL_ROWS=6/);
