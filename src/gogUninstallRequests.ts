@@ -12,6 +12,7 @@ type Details={strShortcutExe?:string;strShortcutLaunchOptions?:string;strLaunchO
 type SteamWindow=Window&{
   SteamClient?:{Apps?:{
     RemoveShortcut?:(id:number)=>void;
+    SpecifyCompatTool?:(id:number,tool:string)=>void;
     RegisterForAppDetails?:(id:number,cb:(details:Details)=>void)=>{unregister:()=>void};
   }};
   appStore?:{GetAppOverviewByAppID?:(id:number)=>unknown};
@@ -38,7 +39,7 @@ async function verifyLive(plan:UninstallPlan){
   if(!plan.shortcuts.length)return;
   const w=window as SteamWindow;
   const apps=w.SteamClient?.Apps,store=w.appStore;
-  if(!apps?.RemoveShortcut||!store?.GetAppOverviewByAppID)
+  if(!apps?.RemoveShortcut||!apps.SpecifyCompatTool||!store?.GetAppOverviewByAppID)
     throw Error("Steam shortcut removal is unavailable. No game files were deleted.");
   for(const s of plan.shortcuts){
     if(!Number.isInteger(s.app_id)||s.app_id<0x80000000||s.app_id>0xffffffff)
@@ -63,9 +64,14 @@ export async function uninstallGogGame(account:string,product:string,plan:Uninst
   plan.started=true;
   const w=window as SteamWindow,apps=w.SteamClient?.Apps,store=w.appStore;
   for(const s of approved.shortcuts){
-    if(!apps?.RemoveShortcut||!store?.GetAppOverviewByAppID)throw Error("Steam shortcut removal unavailable.");
+    if(!apps?.RemoveShortcut||!apps.SpecifyCompatTool||!store?.GetAppOverviewByAppID)throw Error("Steam shortcut removal unavailable.");
     const exists=()=>Boolean(store.GetAppOverviewByAppID!(s.app_id)||store.GetAppOverviewByAppID!(s.app_id|0));
-    if(exists())await Promise.resolve(apps.RemoveShortcut(s.app_id));
+    if(exists()){
+      // Steam's native empty tool name clears the app's explicit Proton assignment.
+      // Do this before removing the shortcut; no direct config.vdf writes.
+      await Promise.resolve(apps.SpecifyCompatTool(s.app_id,""));
+      await Promise.resolve(apps.RemoveShortcut(s.app_id));
+    }
     for(let i=0;i<40&&exists();i++)await sleep(100);
     if(exists())throw Error("Steam did not confirm shortcut removal. Retry cleanup.");
   }

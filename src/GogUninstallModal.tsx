@@ -29,7 +29,7 @@ export function GogUninstallModal({title,plan,onConfirm,closeModal}:{
             <span>{i.path}</span><b>{size(i.bytes)}</b>
           </div>)}
         </div>)}
-        {plan.shortcuts.length>0&&<div>Steam shortcut{plan.shortcuts.length===1?"":"s"} · {plan.shortcuts.length}</div>}
+        {plan.shortcuts.length>0&&<div>Steam shortcut &amp; Proton assignment · {plan.shortcuts.length}</div>}
       </div>
       <div className="gl-gog-dialog-size"><span>Estimated data size</span>
         <strong>{plan.items.some(i=>i.bytes===null)?"At least ":""}{size(bytes)}</strong></div>

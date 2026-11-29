@@ -7,3 +7,5 @@
 - Scope is mounted, verified Game Library installations only; external/untracked folders, custom prefixes, saves outside known directories, Steam-owned config/artwork caches and unplugged storage are not automatically removed. Live Steam API verification and real-device behavior require testing.
 
 - Deletion worker runs as the Steam user's UID, never root. Parent inode/device identities are checked so a disconnected/replaced SD card cannot be mistaken for successful cleanup.
+
+- Ask Steam to clear the shortcut's explicit compatibility tool before native shortcut removal. Refuse cleanup while known Steam libraries are missing or a downloader record points to an unavailable install. Native config persistence must still be verified on device.

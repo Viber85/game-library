@@ -145,3 +145,19 @@ class GogUninstallTests(unittest.TestCase):
         self.assertIn(str(game),failed["remaining"])
         self.assertEqual(self.prepare()["token"],plan["token"])
         self.assertTrue(self.execute(plan["token"])["ok"])
+
+    def test_unavailable_steam_library_refuses_cleanup(self):
+        game=self.game("Owned")
+        self.registered(game)
+        (self.steam/"steamapps/libraryfolders.vdf").write_text(
+            '"libraryfolders" {"1" {"path" "' + str(self.home/"Offline SD") + '"}}')
+        self.assertFalse(self.prepare()["ok"])
+        self.assertTrue(game.exists())
+
+    def test_unmatched_download_record_refuses_cleanup(self):
+        game=self.game("Owned")
+        config=self.home/".local/share/game-library/gogdl"/self.account/self.product/"unmatched"
+        config.mkdir(parents=True)
+        self.assertFalse(self.prepare()["ok"])
+        self.assertTrue(config.exists())
+        self.assertTrue(game.exists())

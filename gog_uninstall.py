@@ -220,6 +220,28 @@ def _owned_dirs(installer, account, product):
     return [found[k] for k in sorted(found)]
 
 
+def _verify_libraries(roots):
+    """A registered but unavailable library may contain this game's prefix.
+    Never report complete cleanup while a known Steam disk is disconnected."""
+    for root in roots:
+        file = root / "steamapps/libraryfolders.vdf"
+        if not _present(file):
+            continue
+        if file.is_symlink() or not file.is_file() or file.stat().st_size > 1_000_000:
+            raise ValueError("Cannot verify Steam library locations.")
+        content = file.read_text(encoding="utf-8", errors="strict")
+        for raw in re.findall(r'"path"\s*"([^"]{1,512})"', content, flags=re.I):
+            location = Path(raw.replace("\\\\", "\\"))
+            if not location.is_absolute():
+                raise ValueError("Unknown Steam library location.")
+            try:
+                real = location.resolve(strict=True)
+            except OSError:
+                raise ValueError("Reconnect Steam library storage: " + str(location)) from None
+            if real not in roots:
+                raise ValueError("Steam library is unavailable: " + str(location))
+
+
 def _shortcut_records(size_helper, roots):
     rows = []
     seen = set()
@@ -276,6 +298,8 @@ def _discover(installer, launch, gog, steam_cleanup, size_helper, account, produ
     ids = {s["app_id"] for s in shortcuts}
     if (games or ids) and not roots:
         raise ValueError("Steam libraries are unavailable.")
+    if ids:
+        _verify_libraries(roots)
     rows = _shortcut_records(size_helper, roots)
     for item in shortcuts:
         matches = [(owner, s) for owner, s in rows if s["appid"] == item["app_id"]]
@@ -305,6 +329,22 @@ def _discover(installer, launch, gog, steam_cleanup, size_helper, account, produ
             if exe == str(path) or exe.startswith(str(path) + "/") or str(path) in options:
                 raise ValueError("Another Steam shortcut references a cleanup target.")
     if _present(config):
+        # Config suffix is a hash of the exact original install folder.
+        # A suffix not corresponding to a visible owned folder may belong
+        # to an unplugged SD card. Preserve it until that disk is available.
+        import hashlib
+        paths = {str(game) for game in games}
+        for location in installer._locations():
+            raw = Path(location["path"])
+            if not raw.is_dir():
+                continue
+            canonical = raw.resolve(strict=True)
+            for game in games:
+                if game.is_relative_to(canonical):
+                    paths.add(str(raw / game.relative_to(canonical)))
+        suffixes = {hashlib.sha256(path.encode("utf-8")).hexdigest()[:16] for path in paths}
+        if any(p.name not in suffixes for p in config.iterdir()):
+            raise ValueError("Download records refer to an unavailable installation. Reconnect original storage and retry.")
         records.append(_record(config, "Download leftovers"))
     for game in games:
         records.append(_record(game, "Game files"))
