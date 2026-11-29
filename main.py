@@ -699,11 +699,11 @@ class Plugin:
             _load_gog(), _load_steam_cancel_cleanup(), _load_nonsteam_size(),
             account_id, product_id)
 
-    async def begin_gog_uninstall(self, account_id: str, product_id: str, token: str):
+    async def begin_gog_uninstall(self, account_id: str, product_id: str, token: str, live: list = None):
         return await asyncio.to_thread(
             _load_gog_uninstall().begin, _load_gog_install(), _load_gog_launch(),
             _load_gog(), _load_steam_cancel_cleanup(), _load_nonsteam_size(),
-            account_id, product_id, token)
+            account_id, product_id, token, live)
 
     async def execute_gog_uninstall(self, account_id: str, product_id: str, token: str):
         return await asyncio.to_thread(

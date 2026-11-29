@@ -598,7 +598,7 @@ export function SharedLibraryDetails({
             </div>}
           {game.store==="gog"&&!isDownloading&&
             <div className="gl-details-install-help">
-              {installSnapshot.reason||
+              {gogReady?"Installed · Proton ready":installSnapshot.reason||
                 "GOG installs use the bundled downloader. Choose Install and a storage location."}
             </div>}
           {game.store==="gog"&&installError&&<div role="status"

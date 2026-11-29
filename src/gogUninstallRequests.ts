@@ -1,11 +1,12 @@
 import {callable} from "@decky/api";
 
-type Shortcut={app_id:number;exe:string};
+type Shortcut={app_id:number;exe:string;aliases?:string[];disk_verified?:boolean};
+type LiveProof={app_id:number;exe:string;options:string};
 export type UninstallPlan={ok:boolean;reason?:string;token:string;started:boolean;
   items:{category:string;path:string;bytes:number|null}[];shortcuts:Shortcut[]};
 type Result={ok:boolean;reason?:string;remaining?:string[]};
 const prepare=callable<[string,string],UninstallPlan>("prepare_gog_uninstall");
-const begin=callable<[string,string,string],UninstallPlan>("begin_gog_uninstall");
+const begin=callable<[string,string,string,LiveProof[]],UninstallPlan>("begin_gog_uninstall");
 const execute=callable<[string,string,string],Result>("execute_gog_uninstall");
 export const prepareGogUninstall=(account:string,product:string)=>prepare(account,product);
 type Details={strShortcutExe?:string;strShortcutLaunchOptions?:string;strLaunchOptions?:string};
@@ -35,8 +36,9 @@ function liveDetails(id:number):Promise<Details>{
     }catch(error){window.clearTimeout(timer);reject(error);}
   });
 }
-async function verifyLive(plan:UninstallPlan){
-  if(!plan.shortcuts.length)return;
+async function verifyLive(plan:UninstallPlan):Promise<LiveProof[]>{
+  const proofs:LiveProof[]=[];
+  if(!plan.shortcuts.length)return proofs;
   const w=window as SteamWindow;
   const apps=w.SteamClient?.Apps,store=w.appStore;
   if(!apps?.RemoveShortcut||!apps.SpecifyCompatTool||!store?.GetAppOverviewByAppID)
@@ -49,17 +51,25 @@ async function verifyLive(plan:UninstallPlan){
       if(plan.started)continue;
       throw Error("Steam shortcut could not be verified. Restart Steam and retry.");
     }
-    const details=await liveDetails(s.app_id);
-    if(typeof details.strShortcutExe!=="string"||unquote(details.strShortcutExe)!==s.exe)
+    // Try the canonical unsigned ID, then the signed ID used by some CEF stores.
+    const details=await liveDetails(s.app_id).catch(()=>liveDetails(s.app_id|0));
+    if(typeof details.strShortcutExe!=="string"||!unquote(details.strShortcutExe).startsWith("/"))
+      throw Error("Steam shortcut executable unavailable (AppID "+s.app_id+"). No game files were deleted.");
+    const exe=unquote(details.strShortcutExe);
+    // Backend resolves this path against the verified install; on retry the
+    // original file may be gone, so require one of its approved spellings.
+    if(plan.started&&![s.exe,...(s.aliases||[])].includes(exe))
       throw Error("Steam shortcut executable changed. No game files were deleted.");
     const options=details.strShortcutLaunchOptions??details.strLaunchOptions;
     if(typeof options!=="string"||options.trim())
       throw Error("Steam launch options are custom or unavailable. Restore default launch options and retry.");
+    proofs.push({app_id:s.app_id,exe,options:options.trim()});
   }
+  return proofs;
 }
 export async function uninstallGogGame(account:string,product:string,plan:UninstallPlan):Promise<void>{
-  await verifyLive(plan);
-  const approved=await begin(account,product,plan.token);
+  const proof=await verifyLive(plan);
+  const approved=await begin(account,product,plan.token,proof);
   if(!approved.ok)throw Error(approved.reason||"Uninstall could not start.");
   plan.started=true;
   const w=window as SteamWindow,apps=w.SteamClient?.Apps,store=w.appStore;

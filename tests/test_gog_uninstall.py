@@ -59,7 +59,9 @@ class GogUninstallTests(unittest.TestCase):
         return cleanup.prepare(installer,launch,self.gog,self.steam_helper,size,self.account,self.product)
 
     def begin(self,token):
-        return cleanup.begin(installer,launch,self.gog,self.steam_helper,size,self.account,self.product,token)
+        plan=cleanup._PLANS.get((self.account,self.product),{})
+        live=[{"app_id":s["app_id"],"exe":s["exe"],"options":""} for s in plan.get("shortcuts",[])]
+        return cleanup.begin(installer,launch,self.gog,self.steam_helper,size,self.account,self.product,token,live)
 
     def execute(self,token):
         return cleanup.execute(installer,self.gog,self.account,self.product,token)
@@ -160,4 +162,40 @@ class GogUninstallTests(unittest.TestCase):
         config.mkdir(parents=True)
         self.assertFalse(self.prepare()["ok"])
         self.assertTrue(config.exists())
+        self.assertTrue(game.exists())
+
+    def test_alias_path_matches_real_executable(self):
+        game=self.game("Owned")
+        self.registered(game)
+        alias=self.home/"Alias"
+        alias.symlink_to(self.root,target_is_directory=True)
+        vdf=self.steam/"userdata"/self.account/"config/shortcuts.vdf"
+        vdf.write_bytes(vdf.read_bytes().replace(str(game/"Game.exe").encode(),str(alias/"Owned/Game.exe").encode()))
+        plan=self.prepare()
+        self.assertTrue(plan["ok"],plan)
+        self.assertIn(str(alias/"Owned/Game.exe"),plan["shortcuts"][0]["aliases"])
+
+    def test_missing_disk_shortcut_requires_live_proof(self):
+        game=self.game("Owned")
+        appid=self.registered(game)
+        vdf=self.steam/"userdata"/self.account/"config/shortcuts.vdf"
+        vdf.unlink()
+        plan=self.prepare()
+        self.assertTrue(plan["ok"],plan)
+        self.assertFalse(plan["shortcuts"][0]["disk_verified"])
+        args=(installer,launch,self.gog,self.steam_helper,size,self.account,self.product,plan["token"])
+        self.assertFalse(cleanup.begin(*args)["ok"])
+        self.assertFalse(cleanup.begin(*args,[{"app_id":appid,"exe":str(self.game("Other","999")/"Game.exe"),"options":""}])["ok"])
+        self.assertTrue(game.exists())
+        self.assertTrue(self.begin(plan["token"])["ok"])
+
+    def test_conflicting_disk_target_never_overridden(self):
+        game=self.game("Owned")
+        self.registered(game)
+        other=self.game("Other","999")
+        vdf=self.steam/"userdata"/self.account/"config/shortcuts.vdf"
+        vdf.write_bytes(vdf.read_bytes().replace(str(game/"Game.exe").encode(),str(other/"Game.exe").encode()))
+        plan=self.prepare()
+        self.assertFalse(plan["ok"])
+        self.assertIn("target differs",plan["reason"])
         self.assertTrue(game.exists())

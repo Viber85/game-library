@@ -263,6 +263,42 @@ def _shortcut_records(size_helper, roots):
     return rows
 
 
+def _exe_path(raw):
+    """Normalize Steam's quoting and real filesystem aliases, never guess by title."""
+    if not isinstance(raw, str):
+        return None
+    raw = raw.strip()
+    if raw.startswith('"') and raw.endswith('"'):
+        raw = raw[1:-1]
+    path = Path(raw)
+    if not path.is_absolute():
+        return None
+    try:
+        return path.resolve(strict=True)
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+
+def _exe_aliases(installer, game, relative):
+    expected = (game / relative).resolve(strict=True)
+    values = {str(expected), str(game / relative)}
+    for location in installer._locations():
+        raw = Path(location["path"])
+        if not raw.is_dir():
+            continue
+        canonical = raw.resolve(strict=True)
+        if game.is_relative_to(canonical):
+            values.add(str(raw / game.relative_to(canonical) / relative))
+    home, _ = installer._home()
+    if expected.is_relative_to(home.resolve()):
+        suffix = expected.relative_to(home.resolve())
+        for root in (home, Path("/home") / home.name, Path("/var/home") / home.name):
+            alias = root / suffix
+            if _exe_path(str(alias)) == expected:
+                values.add(str(alias))
+    return sorted(v for v in values if _exe_path(v) == expected)
+
+
 def _discover(installer, launch, gog, steam_cleanup, size_helper, account, product):
     key = installer._account_and_game(gog, account, product)
     account, product = key
@@ -288,7 +324,8 @@ def _discover(installer, launch, gog, steam_cleanup, size_helper, account, produ
             if _present(registered):
                 registry_files.add(registered)
             shortcuts.append({"app_id": entry["app_id"],
-                              "exe": str(game / entry["relative"])})
+                              "exe": str((game / entry["relative"]).resolve(strict=True)),
+                              "aliases": _exe_aliases(installer, game, entry["relative"])})
     if registry.is_dir():
         unknown = [p for p in registry.iterdir() if p not in registry_files]
         if unknown:
@@ -303,11 +340,24 @@ def _discover(installer, launch, gog, steam_cleanup, size_helper, account, produ
     rows = _shortcut_records(size_helper, roots)
     for item in shortcuts:
         matches = [(owner, s) for owner, s in rows if s["appid"] == item["app_id"]]
-        if (len(matches) != 1 or matches[0][0] != str(int(account)) or
-                matches[0][1]["exe"].strip().strip('"') != item["exe"]):
-            raise ValueError("Steam shortcut ownership cannot be verified. Restart Steam and retry.")
-        if matches[0][1].get("launchoptions", "").strip():
-            raise ValueError("Custom launch options detected. Review them and restore default launch options before uninstalling.")
+        if len(matches) > 1:
+            raise ValueError("Steam shortcut ID is shared by multiple records: " + str(item["app_id"]))
+        if matches:
+            owner, shortcut = matches[0]
+            if owner != str(int(account)):
+                raise ValueError("Steam shortcut belongs to another account: " + str(item["app_id"]))
+            expected = Path(item["exe"])
+            if _exe_path(shortcut["exe"]) != expected:
+                raise ValueError("Steam shortcut target differs from the registered GOG executable (AppID " + str(item["app_id"]) + "). Check Game Properties → Target.")
+            if shortcut.get("launchoptions", "").strip():
+                raise ValueError("Custom launch options detected. Review them and restore default launch options before uninstalling.")
+            # Preserve a verified spelling from disk for live API comparison.
+            item["aliases"] = sorted(set(item["aliases"] + [shortcut["exe"].strip().strip('"')]))
+        # A newly added shortcut can be in Steam's live app store before its
+        # VDF record is persisted. Require live identity/target/options proof
+        # before begin(), even when the disk record is missing. Never override
+        # a conflicting disk record or use a title-based ID guess.
+        item["disk_verified"] = bool(matches)
     records = []
     for root in roots:
         for appid in ids:
@@ -324,9 +374,11 @@ def _discover(installer, launch, gog, steam_cleanup, size_helper, account, produ
         if row["appid"] in ids:
             continue
         exe = row["exe"].strip().strip('"')
+        resolved_exe = _exe_path(exe)
         options = row.get("launchoptions", "")
         for path in games + [Path(r["path"]) for r in records]:
-            if exe == str(path) or exe.startswith(str(path) + "/") or str(path) in options:
+            if (exe == str(path) or exe.startswith(str(path) + "/") or str(path) in options
+                    or (resolved_exe is not None and resolved_exe.is_relative_to(path))):
                 raise ValueError("Another Steam shortcut references a cleanup target.")
     if _present(config):
         # Config suffix is a hash of the exact original install folder.
@@ -383,7 +435,7 @@ def prepare(installer, launch, gog, steam_cleanup, size_helper, account, product
         return {"ok": False, "reason": str(e)}
 
 
-def begin(installer, launch, gog, steam_cleanup, size_helper, account, product, token):
+def begin(installer, launch, gog, steam_cleanup, size_helper, account, product, token, live=None):
     try:
         key = installer._account_and_game(gog, account, product)
         with _LOCK, installer._LOCK:
@@ -393,8 +445,20 @@ def begin(installer, launch, gog, steam_cleanup, size_helper, account, product, 
             _idle(installer, key)
             if not plan["started"]:
                 _, _, records, shortcuts = _discover(installer, launch, gog, steam_cleanup, size_helper, *key)
-                if records != plan["records"] or shortcuts != plan["shortcuts"]:
+                # Steam can persist a pending shortcut between preview and
+                # confirmation. Compare identity, not VDF persistence state.
+                identity = lambda items: [(x["app_id"], x["exe"]) for x in items]
+                if records != plan["records"] or identity(shortcuts) != identity(plan["shortcuts"]):
                     raise ValueError("Installation changed. Reopen Uninstall to review the new targets.")
+                if shortcuts:
+                    if not isinstance(live, list) or len(live) != len(shortcuts):
+                        raise ValueError("Live Steam shortcut verification is required.")
+                    for item in shortcuts:
+                        proof = [x for x in live if isinstance(x, dict) and x.get("app_id") == item["app_id"]]
+                        if (len(proof) != 1 or _exe_path(proof[0].get("exe")) != Path(item["exe"])
+                                or proof[0].get("options") != ""):
+                            raise ValueError("Live Steam shortcut target or launch options could not be verified.")
+                plan["shortcuts"] = shortcuts
                 plan["started"] = True
                 installer._UNINSTALLING.add(key)
             return _public(plan)
