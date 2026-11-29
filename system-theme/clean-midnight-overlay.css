@@ -1,0 +1,173 @@
+/* Clean Midnight overlay CEF: Steam menu, running-game menu and QAM. No root background, no layout declarations. */
+/* menus.css — original native menu scopes, paint only */
+#MainNavMenuContainer,
+.mainmenu_Menu_23IDi,
+.mainmenu_MainMenu_3m2bS,
+.mainmenuapprunning_NavigationMenu_1zXgP,
+.mainmenuapprunning_AppColumn_3FAI9,
+.mainmenuapprunning_FocusedColumn_lz9Db {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+}
+#MainNavMenuContainer {
+  border-right:1px solid var(--glm-border) !important;
+}
+:is(.mainmenu_Item_2w9Tp,[class*="mainmenu_Item_"],
+  #MainNavMenuContainer [role="menuitem"]) {
+  border:0 !important;
+  border-radius:8px !important;
+  outline:0 !important;
+  background:transparent !important;
+  color:var(--glm-text) !important;
+  box-shadow:none !important;
+}
+:is(.mainmenu_Item_2w9Tp,[class*="mainmenu_Item_"],
+  #MainNavMenuContainer [role="menuitem"]):is(
+    .mainmenu_Active_10bq5,[aria-selected="true"]):not(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  background:var(--glm-panel-raised) !important;
+  box-shadow:none !important;
+}
+:is(.mainmenu_Item_2w9Tp,[class*="mainmenu_Item_"],
+  #MainNavMenuContainer [role="menuitem"]):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  background:transparent !important;
+  color:var(--glm-text) !important;
+  border-radius:8px !important;
+  box-shadow:none !important;
+  outline:none !important;
+}
+:is(.mainmenu_Item_2w9Tp,[class*="mainmenu_Item_"],
+  #MainNavMenuContainer [role="menuitem"]):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within)::before {
+  border-radius:6px !important;
+  background:var(--glm-panel-hover) !important;
+}
+:is(.mainmenu_Item_2w9Tp,[class*="mainmenu_Item_"],
+  #MainNavMenuContainer [role="menuitem"]):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within)::after {
+  border:2px solid var(--glm-focus) !important;
+  border-radius:6px !important;
+  box-shadow:none !important;
+}
+.mainmenuapprunning_NavigationMenuItem_1G0K4.mainmenuapprunning_Active_1jG8i>div:first-child {
+  background:var(--glm-accent) !important;
+}
+#MainNavMenuContainer [class*="Separator"] {
+  background:var(--glm-border) !important;
+}
+/* running-menu.css — original native menu scopes, paint only */
+:is(.mainmenuapprunning_MainMenuAppRunning_1wiEs,
+  [class*="mainmenuapprunning_MainMenuAppRunning"]) {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+}
+:is(.mainmenuapprunning_NavigationColumn_27FEg,
+  [class*="mainmenuapprunning_NavigationColumn"]) {
+  background:var(--glm-bg-deep) !important;
+  color:var(--glm-text) !important;
+  border-color:var(--glm-border) !important;
+}
+:is(.mainmenuapprunning_AppColumn_3FAI9,
+  [class*="mainmenuapprunning_AppColumn"]) {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border-color:var(--glm-border) !important;
+}
+:is(.mainmenuapprunning_ScrollMask_322FV,
+  [class*="mainmenuapprunning_ScrollMask"]) {
+  background:transparent !important;
+}
+:is(.mainmenuapprunning_AppColumn_3FAI9,
+  [class*="mainmenuapprunning_AppColumn"]):is(
+    .mainmenuapprunning_FocusedColumn_lz9Db,
+    [class*="mainmenuapprunning_FocusedColumn"]) {
+  background:var(--glm-panel) !important;
+}
+:is(.mainmenuapprunning_NavigationBox_36vNU,
+  [class*="mainmenuapprunning_NavigationBox"])
+  :is(.mainmenuapprunning_NavigationMenuItem_1G0K4,
+    [class*="mainmenuapprunning_NavigationMenuItem"]) {
+  color:var(--glm-text) !important;
+  border-radius:8px !important;
+}
+:is(.mainmenuapprunning_NavigationBox_36vNU,
+  [class*="mainmenuapprunning_NavigationBox"])
+  :is(.mainmenuapprunning_NavigationMenuItem_1G0K4,
+    [class*="mainmenuapprunning_NavigationMenuItem"]):is(
+      .gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  background:var(--glm-panel-hover) !important;
+  color:var(--glm-text) !important;
+  outline:2px solid var(--glm-focus) !important;
+  box-shadow:none !important;
+}
+:is(.mainmenuapprunning_AppColumn_3FAI9,
+  [class*="mainmenuapprunning_AppColumn"])
+  :is([class*="mainmenuapprunning_AppTitle"],
+      [class*="mainmenuapprunning_Header"],
+      [class*="mainmenuapprunning_SectionTitle"],
+      [class*="gamepadtabbedpage_TabTitle"]) {
+  color:var(--glm-text) !important;
+}
+:is(.mainmenuapprunning_AppColumn_3FAI9,
+  [class*="mainmenuapprunning_AppColumn"])
+  :is([class*="gamepaddialog_FieldDescription"],
+      [class*="mainmenuapprunning_SubTitle"]) {
+  color:var(--glm-muted) !important;
+}
+/* qam.css — original native menu scopes, paint only */
+#QuickAccess-Menu,
+.quickaccessmenu_Menu_1gJzx,
+.quickaccessmenu_Tabs_3Ag1w,
+.quickaccessmenu_Title_34nl5,
+.quickaccessmenu_PanelOuterNav_2BB6u {
+  background:var(--glm-bg-deep) !important;
+  color:var(--glm-text) !important;
+}
+:is(.quickaccessmenu_Tab_1S76C,
+  [class*="quickaccessmenu_Tab_"],
+  #QuickAccess-Menu [role="tab"]) {
+  color:var(--glm-muted) !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:8px !important;
+  outline:none !important;
+  box-shadow:none !important;
+}
+:is(.quickaccessmenu_Tab_1S76C,
+  [class*="quickaccessmenu_Tab_"],
+  #QuickAccess-Menu [role="tab"]):is(
+    .quickaccessmenu_Selected_2QHMu,[aria-selected="true"]) {
+  color:#f2f9ff !important;
+  background:var(--glm-panel-raised) !important;
+  border-radius:8px !important;
+  box-shadow:none !important;
+}
+:is(.quickaccessmenu_Tab_1S76C,
+  [class*="quickaccessmenu_Tab_"],
+  #QuickAccess-Menu [role="tab"]):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  color:#f2f9ff !important;
+  background:var(--glm-panel-hover) !important;
+  border-radius:8px !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+  outline:none !important;
+}
+.quickaccessmenu_TabGroupPanel_1QO7b,
+.quickaccessmenu_TabGroupPanel_1QO7b.scrollpanel_ScrollPanel_1CXdi {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border-left:1px solid var(--glm-border);
+}
+.quickaccessmenu_Title_34nl5 {
+  color:var(--glm-text) !important;
+  border-bottom:1px solid var(--glm-border) !important;
+}
+.quickaccesscontrols_Text_1hJkB,
+.quickaccesscontrols_BatteryPercentageLabel_3Rxxi {
+  color:var(--glm-text) !important;
+}
+#QuickAccess-Menu .gamepaddialog_Field_S-_La.gpfocuswithin {
+  background:var(--glm-panel-hover) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
