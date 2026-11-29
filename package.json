@@ -1,6 +1,6 @@
 {
   "name": "game-library",
-  "description": "SteamOS Game Library with shared Steam/GOG game options, SteamGridDB and native Properties",
+  "description": "SteamOS Game Library with dynamic Steam/GOG artwork, Clean Midnight theme and shared game options",
   "version": "0.6.11-test.69",
   "private": true,
   "type": "module",
