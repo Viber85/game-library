@@ -1,0 +1,293 @@
+/* Clean Midnight native palette, shared by main and overlay CEF windows.
+ * Never set a background on :root, html, body, .BasicUI or GamepadUI.
+ * The original scoped files remain fallback evidence for Steam class aliases. */
+:root {
+  --glm-bg:#10151d;--glm-bg-deep:#111922;--glm-panel:#1b2430;
+  --glm-panel-raised:#263340;--glm-panel-hover:#344657;
+  --glm-border:#344251;--glm-text:#f4f7fa;--glm-muted:#aebcca;
+  --glm-accent:#74d4f4;--glm-accent-strong:#74d4f4;
+  --glm-accent-soft:rgba(116,212,244,.12);--glm-primary:#74d4f4;
+  --glm-primary-ink:#10202b;--glm-danger:#ef9ba6;--glm-focus:#d8f4ff;
+}
+/* shared.css — existing selector scope, visual declarations only */
+#header {
+  background:var(--glm-bg-deep) !important;
+  border-bottom:1px solid var(--glm-border) !important;
+}
+#Footer {
+  background:var(--glm-panel) !important;
+  border-top:1px solid var(--glm-border) !important;
+}
+#header [class*="HeaderItem"],
+#Footer [class*="ActionButtonLabel"],
+#Footer [class*="ActionButtonLegend"] {
+  color:var(--glm-text) !important;
+}
+#header .gpfocus,#Footer .gpfocus {
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+  background:var(--glm-panel-hover) !important;
+}
+.searchbar_SearchFieldBackground_3F4YR,
+.searchbar_SearchContainer_161Tj,
+.searchbar_SearchBox_2a1-s {
+  background-color:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+}
+.searchbar_SearchContainer_161Tj.gpfocuswithin {
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.searchbar_SearchBox_2a1-s::placeholder {
+  color:var(--glm-muted) !important;
+}
+
+/* buttons.css — existing selector scope, visual declarations only */
+button.DialogButton:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)),
+button.gamepaddialog_Button_1kn70:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)),
+.gamepaddialog_Button_1kn70.DialogButton:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)) {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+}
+button.DialogButton:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)).Primary,
+button.gamepaddialog_Button_1kn70:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)).DialogButton.Primary {
+  background:var(--glm-primary) !important;
+  color:var(--glm-primary-ink) !important;
+  border-color:var(--glm-accent) !important;
+}
+button.DialogButton:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)):enabled:is(.gpfocus,:focus-visible),
+button.gamepaddialog_Button_1kn70:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)):enabled:is(.gpfocus,:focus-visible) {
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.gamepaddialog_Field_S-_La:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  background:var(--glm-panel-hover) !important;
+  border-radius:6px !important;
+}
+.gamepaddialog_FieldLabel_3b0U-:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)),
+.gamepaddialog_FieldIcon_1sC68:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)) {
+  color:var(--glm-text) !important;
+}
+.gamepaddialog_FieldDescription_2OJfk:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)),
+.gamepaddialog_LabelFieldValue_5Mylh:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)) {
+  color:var(--glm-muted) !important;
+}
+.gamepaddialog_On_3ld7T:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *))>.gamepaddialog_ToggleRail_2JtC3:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)),
+.gamepaddialog_Field_S-_La:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)).gpfocuswithin .gamepaddialog_On_3ld7T:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *))>.gamepaddialog_ToggleRail_2JtC3:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)),
+.gamepadslider_SliderTrackActive_2o57v:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)) {
+  background:var(--glm-accent) !important;
+}
+.gamepaddialog_ToggleRail_2JtC3:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)) {
+  background:#445464 !important;
+}
+.DialogTextInputBase:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)), input.DialogInput:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)) {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border:1px solid var(--glm-border) !important;
+}
+.DialogTextInputBase:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)):focus,input.DialogInput:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)):focus {
+  border-color:var(--glm-accent) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+button.DialogButton:not(:is([class*="controllerconfiguratorsummary_ControllerConfiguratorSummary"] *)).Destructive {
+  border-color:var(--glm-danger) !important;
+}
+
+/* dialogs.css — existing selector scope, visual declarations only */
+.gamepadcontextmenu_contextMenuContents_sIgB-,
+.gamepaddialog_GamepadDialogContent_3joNk,
+.DialogContent._DialogLayout {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+  box-shadow:none !important;
+}
+.gamepadcontextmenu_contextMenuItem_1sdvo {
+  color:var(--glm-text) !important;
+  border-radius:6px !important;
+}
+.gamepadcontextmenu_contextMenuItem_1sdvo.gpfocus {
+  background:var(--glm-panel-hover) !important;
+  color:#fff !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.gamepadcontextmenu_contextMenuItem_1sdvo:is(.Play,.Install,.Download,.Update,.Launch) {
+  background:var(--glm-accent-soft) !important;
+}
+.gamepadcontextmenu_ContextMenuSeparator_1KL6n,
+.gamepadcontextmenu_contextMenuContents_sIgB- hr {
+  background:var(--glm-border) !important;
+  border:0 !important;
+}
+.DialogHeader,.DialogBodyText {
+  color:var(--glm-text) !important;
+}
+
+/* steam-input.css — existing selector scope, visual declarations only */
+:is(.controllerconfigurator_ControllerConfiguratorMain_APY6j,
+  [class*="controllerconfigurator_ControllerConfiguratorMain"]) {
+  background:var(--glm-bg) !important;
+  color:var(--glm-text) !important;
+}
+:is(.controllerconfigurator_ControllerConfiguratorMain_APY6j,
+  [class*="controllerconfigurator_ControllerConfiguratorMain"])
+  :is(.controllerconfigurator_TopSection_20sN9,
+      [class*="controllerconfigurator_TopSection"],
+      .controllerconfigurator_BottomSection_3RsRf,
+      [class*="controllerconfigurator_BottomSection"]) {
+  background:transparent !important;
+}
+:is(.controllerconfigurator_ControllerConfiguratorMain_APY6j,
+  [class*="controllerconfigurator_ControllerConfiguratorMain"])
+  :is(.controllerconfigurator_TopSectionHeader_1a_D6,
+      [class*="controllerconfigurator_TopSectionHeader"],
+      .controllerconfigurator_QuickSettingsHeader_3gVR5,
+      [class*="controllerconfigurator_QuickSettingsHeader"],
+      [class*="controllerconfigurator_CurrentConfigurationButton"]) {
+  color:var(--glm-text) !important;
+}
+:is(.controllerconfigurator_ControllerConfiguratorMain_APY6j,
+  [class*="controllerconfigurator_ControllerConfiguratorMain"])
+  :is(.controllerconfigurator_CurrentConfigurationButton_3lO3w,
+      [class*="controllerconfigurator_CurrentConfigurationButton"]) {
+  background:var(--glm-panel-raised) !important;
+  border-radius:6px !important;
+  border:1px solid var(--glm-border) !important;
+}
+:is(.controllerconfigurator_ControllerConfiguratorMain_APY6j,
+  [class*="controllerconfigurator_ControllerConfiguratorMain"])
+  :is(.controllerconfigurator_CurrentConfigurationButton_3lO3w,
+      [class*="controllerconfigurator_CurrentConfigurationButton"]):is(
+        .gpfocus,.gpfocuswithin,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+:is(.controllerconfiguratorchooseconfiguration_OuterColumn_1Udh1,
+  [class*="controllerconfiguratorchooseconfiguration_OuterColumn"])
+  :is(.controllerconfiguratorchooseconfiguration_ConfigurationButton_2luCN,
+      [class*="controllerconfiguratorchooseconfiguration_ConfigurationButton"]) {
+  background:var(--glm-panel-raised) !important;
+  color:var(--glm-text) !important;
+  border-radius:6px !important;
+  border-color:var(--glm-border) !important;
+}
+:is(.controllerconfiguratorchooseconfiguration_OuterColumn_1Udh1,
+  [class*="controllerconfiguratorchooseconfiguration_OuterColumn"])
+  :is(.controllerconfiguratorchooseconfiguration_ConfigurationButton_2luCN,
+      [class*="controllerconfiguratorchooseconfiguration_ConfigurationButton"]):is(
+        .gpfocus,.gpfocuswithin,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+
+/* volume.css — existing selector scope, visual declarations only */
+:is(.audio_VolumePopin_2iUUM,[class*="audio_VolumePopin_"]) {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+  box-shadow:none !important;
+}
+:is(.audio_VolumePopin_2iUUM,[class*="audio_VolumePopin_"])
+  :is(.audio_VolumeSliderLabel_262HY,
+    [class*="audio_VolumeSliderLabel_"]) {
+  color:var(--glm-text) !important;
+}
+:is(.audio_VolumePopin_2iUUM,[class*="audio_VolumePopin_"])
+  :is(.gamepadslider_SliderTrack_Mq25N,
+    [class*="gamepadslider_SliderTrack_"]) {
+  --left-track-color:var(--glm-accent) !important;
+}
+:is(.audio_VolumePopin_2iUUM,[class*="audio_VolumePopin_"])
+  :is(.gamepadslider_SliderTrackDark_3UIUD,
+    [class*="gamepadslider_SliderTrackDark_"]) {
+  background:var(--glm-panel-raised) !important;
+}
+:is(.audio_VolumePopin_2iUUM,[class*="audio_VolumePopin_"])
+  :is(.gamepadslider_SliderTrackActive_2o57v,
+    [class*="gamepadslider_SliderTrackActive_"]) {
+  background:var(--glm-accent) !important;
+  box-shadow:none !important;
+}
+
+/* power-menu.css — existing selector scope, visual declarations only */
+:is(.gamepadcontextmenu_contextMenuContents_sIgB-,
+  [class*="gamepadcontextmenu_contextMenuContents_"],
+  .basiccontextmenu_contextMenuContents_1qI9c,
+  [class*="basiccontextmenu_contextMenuContents_"]) {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+  box-shadow:none !important;
+}
+:is(.gamepadcontextmenu_BasicContextMenuHeader_2Jp8B,
+  [class*="gamepadcontextmenu_BasicContextMenuHeader_"],
+  .basiccontextmenu_BasicContextMenuHeader_2nHKK,
+  [class*="basiccontextmenu_BasicContextMenuHeader_"]) {
+  color:var(--glm-text) !important;
+  background:transparent !important;
+}
+:is(.gamepadcontextmenu_contextMenuContents_sIgB-,
+  [class*="gamepadcontextmenu_contextMenuContents_"],
+  .basiccontextmenu_contextMenuContents_1qI9c,
+  [class*="basiccontextmenu_contextMenuContents_"])
+  :is(.gamepadcontextmenu_contextMenuItem_1sdvo,
+    [class*="gamepadcontextmenu_contextMenuItem_"],
+    .basiccontextmenu_contextMenuItem_3PqLg,
+    [class*="basiccontextmenu_contextMenuItem_"]) {
+  color:var(--glm-text) !important;
+  background:transparent !important;
+  border-radius:6px !important;
+  box-shadow:none !important;
+}
+:is(.gamepadcontextmenu_contextMenuContents_sIgB-,
+  [class*="gamepadcontextmenu_contextMenuContents_"],
+  .basiccontextmenu_contextMenuContents_1qI9c,
+  [class*="basiccontextmenu_contextMenuContents_"])
+  :is(.gamepadcontextmenu_contextMenuItem_1sdvo,
+    [class*="gamepadcontextmenu_contextMenuItem_"],
+    .basiccontextmenu_contextMenuItem_3PqLg,
+    [class*="basiccontextmenu_contextMenuItem_"]):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,
+    .gamepadcontextmenu_Focused_X813r,
+    [class*="gamepadcontextmenu_Focused_"],
+    .basiccontextmenu_Focused_3t3Zg,
+    [class*="basiccontextmenu_Focused_"]) {
+  background:var(--glm-panel-hover) !important;
+  color:var(--glm-text) !important;
+  border-radius:6px !important;
+  outline:none !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+:is(.BasicUIContextMenu,[class*="gamepaddialog_BasicContextMenuModal_"])
+  :is([role="menu"],[class*="contextMenuContents"]) {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+}
+:is(.BasicUIContextMenu,[class*="gamepaddialog_BasicContextMenuModal_"])
+  :is([class*="BasicContextMenuHeader_"]) {
+  background:transparent !important;
+  color:var(--glm-text) !important;
+}
+:is(.BasicUIContextMenu,[class*="gamepaddialog_BasicContextMenuModal_"])
+  :is([role="menu"],[class*="contextMenuContents"])
+  :is([role="menuitem"],.contextMenuItem) {
+  color:var(--glm-text) !important;
+  background:transparent !important;
+  border-radius:6px !important;
+  box-shadow:none !important;
+}
+:is(.BasicUIContextMenu,[class*="gamepaddialog_BasicContextMenuModal_"])
+  :is([role="menu"],[class*="contextMenuContents"])
+  :is([role="menuitem"],.contextMenuItem):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,
+    [class*="Focused_"]) {
+  background:var(--glm-panel-hover) !important;
+  color:var(--glm-text) !important;
+  outline:none !important;
+  border-radius:6px !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
