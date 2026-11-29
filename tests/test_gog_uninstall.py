@@ -295,3 +295,37 @@ class GogUninstallTests(unittest.TestCase):
         args=(installer,launch,self.gog,self.steam_helper,size,self.account,self.product,plan["token"])
         self.assertFalse(cleanup.begin(*args,[{"app_id":appid,"disk_only":True}])["ok"])
         self.assertTrue(game.exists())
+
+    def test_stale_registry_with_exact_replacement_no_prefix(self):
+        game=self.game("Owned")
+        old=self.registered(game)
+        replacement=self.add_duplicate(game)
+        vdf=self.steam/"userdata"/self.account/"config/shortcuts.vdf"
+        import struct
+        # Simulate Steam retaining the replacement but no longer the old ID.
+        blob=vdf.read_bytes()
+        start=blob.index(b"\x001\0\x02appid\0")
+        vdf.write_bytes(b"\x00shortcuts\0"+blob[start:])
+        plan=self.prepare()
+        self.assertTrue(plan["ok"],plan)
+        args=(installer,launch,self.gog,self.steam_helper,size,self.account,self.product,plan["token"])
+        proof=[{"app_id":old,"stale_registry":True},{"app_id":replacement,"disk_only":True}]
+        result=cleanup.begin(*args,proof)
+        self.assertTrue(result["ok"],result)
+        self.assertTrue(result["shortcuts"][0]["stale_registry"])
+        self.assertTrue(self.execute(plan["token"])["ok"])
+
+    def test_stale_registry_with_prefix_is_not_retired(self):
+        game=self.game("Owned")
+        old=self.registered(game)
+        replacement=self.add_duplicate(game)
+        vdf=self.steam/"userdata"/self.account/"config/shortcuts.vdf"
+        blob=vdf.read_bytes()
+        vdf.write_bytes(b"\x00shortcuts\0"+blob[blob.index(b"\x001\0\x02appid\0"):])
+        prefix=self.steam/"steamapps/compatdata"/str(old)
+        prefix.mkdir(parents=True)
+        plan=self.prepare()
+        self.assertTrue(plan["ok"],plan)
+        args=(installer,launch,self.gog,self.steam_helper,size,self.account,self.product,plan["token"])
+        self.assertFalse(cleanup.begin(*args,[{"app_id":old,"stale_registry":True},{"app_id":replacement,"disk_only":True}])["ok"])
+        self.assertTrue(prefix.exists())

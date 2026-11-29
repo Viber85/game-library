@@ -37,8 +37,10 @@ export function GogUninstallModal({title,plan,onConfirm,closeModal}:{
   const bytes=plan.items.reduce((n,item)=>n+(item.bytes??0),0);
   return <ModalRoot onCancel={dismiss} className="gl-gog-install-modal">
     <div className="gl-gog-install-dialog gl-gog-uninstall">
+      <div className="gl-gog-uninstall-heading">
       <h2>Uninstall {title}</h2>
       <p className="gl-gog-dialog-lead">The following verified local data will be permanently removed.</p>
+      </div>
       <div className="gl-gog-uninstall-list">
         {categories.map(category=><div key={category}>
           <strong>{category}</strong>
@@ -49,7 +51,7 @@ export function GogUninstallModal({title,plan,onConfirm,closeModal}:{
         {plan.shortcuts.length>0&&<div>
           <strong>Steam shortcuts &amp; Proton assignments · {plan.shortcuts.length}</strong>
           {plan.shortcuts.map(s=><div className="gl-gog-uninstall-path" key={s.app_id}>
-            <span>{s.name||title} · AppID {s.app_id}{s.duplicate?" · Duplicate":""}</span>
+            <span>{s.name||title} · AppID {s.app_id}{s.duplicate?" · Duplicate":!s.disk_verified?" · Registered":""}</span>
           </div>)}
         </div>}
       </div>

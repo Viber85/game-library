@@ -3514,4 +3514,13 @@ html:has(.gl-root.gl-own-status-only) #header {
 .gl-gog-uninstall .gl-gog-dialog-actions > .gl-uninstall-focused {outline:2px solid #d8f4ff!important;outline-offset:-2px!important;}
 .gl-gog-uninstall .gl-gog-uninstall-list {max-height:40vh;}
 .gl-gog-uninstall .gl-gog-uninstall-path {flex-shrink:0;}
+
+/* Keep the uninstall title and actions inside the native modal viewport. */
+.gl-gog-install-dialog.gl-gog-uninstall {max-height:68vh;gap:9px;padding:12px 18px;overflow:hidden;}
+.gl-gog-uninstall-heading,.gl-gog-uninstall .gl-gog-dialog-size,.gl-gog-uninstall-warning,.gl-gog-uninstall .gl-gog-dialog-actions {flex-shrink:0;}
+.gl-gog-uninstall-heading h2 {font-size:19px;line-height:1.25;margin-bottom:4px;overflow-wrap:anywhere;}
+.gl-gog-uninstall .gl-gog-uninstall-list {flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;}
+.gl-gog-uninstall .gl-gog-dialog-error {flex:0 1 auto;max-height:13vh;overflow:auto;font-size:11px;}
+.gl-gog-uninstall .gl-gog-uninstall-warning {margin:0;}
+.gl-gog-uninstall .gl-gog-dialog-actions {margin-top:0;}
 `;

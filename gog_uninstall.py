@@ -520,7 +520,22 @@ def begin(installer, launch, gog, steam_cleanup, size_helper, account, product, 
                         proof = [x for x in live if isinstance(x, dict) and x.get("app_id") == item["app_id"]]
                         if len(proof) != 1:
                             raise ValueError("Missing shortcut proof for AppID " + str(item["app_id"]))
-                        if proof[0].get("disk_only") is True:
+                        if proof[0].get("stale_registry") is True:
+                            # No live overview/details and no disk row. A stale
+                            # registry ID can be retired only if an exact
+                            # replacement is verified on disk and this ID has
+                            # NO local prefix/cache to delete. Never issue
+                            # RemoveShortcut for the stale ID.
+                            replacement = any(s["app_id"] != item["app_id"] and
+                                              s["exe"] == item["exe"] and s["disk_verified"]
+                                              for s in shortcuts)
+                            has_data = any(r["category"] in ("Proton prefix", "Shader cache") and
+                                           Path(r["path"]).name == str(item["app_id"]) for r in records)
+                            if item["disk_verified"] or not replacement or has_data:
+                                raise ValueError("Cannot safely retire old AppID " + str(item["app_id"]) +
+                                                 ". Verify the shortcut in Steam first.")
+                            item["stale_registry"] = True
+                        elif proof[0].get("disk_only") is True:
                             if not item["disk_verified"]:
                                 raise ValueError("No verified disk record for AppID " + str(item["app_id"]))
                         elif (_exe_path(proof[0].get("exe")) != Path(item["exe"])
