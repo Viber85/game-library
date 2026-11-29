@@ -1,0 +1,1282 @@
+/* Clean Midnight main CEF: native Settings, Decky Settings, Downloads and Game Details. Do not change native dimensions or focus routing. */
+/* settings.css — visual declarations only, original scopes preserved */
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog"],
+.BasicUI [class*="gamepadpage_DialogBackground"] {
+  background:var(--glm-bg) !important;
+  background-color:var(--glm-bg) !important;
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageListColumn"] {
+  background:var(--glm-bg-deep) !important;
+  background-color:var(--glm-bg-deep) !important;
+  border-right:1px solid var(--glm-border) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingDialog_ContentColumn"],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"] [class*="DialogContent"] {
+  background:var(--glm-bg) !important;
+  background-color:var(--glm-bg) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageListItem"] {
+  color:var(--glm-muted) !important;
+  background:transparent !important;
+  border-left:3px solid transparent !important;
+  border-radius:6px !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageListItem"][class*="gamepadpagedsettings_Active"],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageListItem"][aria-selected="true"] {
+  color:var(--glm-text) !important;
+  background:var(--glm-panel-raised) !important;
+  border-left-color:var(--glm-accent) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageListItem"]:is(.gpfocus,.gpfocuswithin,:focus-visible) {
+  color:#fff !important;
+  background:var(--glm-panel-hover) !important;
+  border-left-color:var(--glm-focus) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_Title"],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"] .DialogHeader {
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_Separator"] {
+  background:var(--glm-border) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddialog_Field_"],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddialog_Field "],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  .gamepaddialog_Field {
+  background:transparent !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  border-bottom:1px solid transparent !important;
+  border-radius:6px !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddialog_HighlightOnFocus"] {
+  background:transparent !important;
+  background-image:none !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddialog_Field"]:is(.gpfocus,.gpfocuswithin,:focus-within,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  background-image:none !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddialog_FieldLabel"],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddialog_FieldLabelValue"],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  .DialogControlsSectionHeader {
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddialog_FieldDescription"],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  .DialogBodyText {
+  color:var(--glm-muted) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddropdown_DropDownControlButton"],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  button.DialogButton {
+  background:var(--glm-panel-raised) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddropdown_DropDownControlButton"]:is(.gpfocus,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddialog_Toggle"][class*="gamepaddialog_On"]
+  [class*="gamepaddialog_ToggleRail"] {
+  background:var(--glm-accent) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepadslider_SliderTrackActive"],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="progressbar_Percent"] {
+  background:var(--glm-accent) !important;
+}
+
+/* settings-extras.css — visual declarations only, original scopes preserved */
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepaddialog_Field"],[class*="gamepaddialog_Field_"],[class*="gamepaddialog_HighlightOnFocus"],
+ [class*="gamepadpagedsettings_SettingsRow"],[class*="gamepadsettings_SettingsRow"]) {
+  background-color:transparent !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  border-color:transparent !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepaddialog_Field"],[class*="gamepaddialog_HighlightOnFocus"]):is(.gpfocus,.gpfocuswithin,:focus-within) {
+  background-color:var(--glm-panel-hover) !important;
+  border-color:rgba(74,193,255,.65) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepaddialog_FieldLabel"],[class*="gamepaddialog_FieldLabelValue"],[class*="gamepaddialog_FieldIcon"],
+ [class*="gamepadpagedsettings_SectionTitle"],[class*="gamepadpagedsettings_SectionHeader"]) {
+  color:#f2f8ff !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepaddialog_FieldDescription"],[class*="gamepaddialog_FieldSubtext"],
+ [class*="gamepadpagedsettings_SectionDescription"]) {
+  color:#acc4dc !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepaddropdown_DropDownControlButton"],[class*="gamepadpagedsettings_DropDown"],
+ [class*="gamepaddialog_Button"],button.DialogButton,select) {
+  background:var(--glm-panel-raised) !important;
+  background-image:none !important;
+  color:#f2f9ff !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepaddropdown_DropDownControlButton"],[class*="gamepaddialog_Button"],
+ button.DialogButton,select):is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  background:var(--glm-panel-hover) !important;
+  border-color:var(--glm-accent) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepaddialog_ToggleRail"],[class*="gamepadslider_SliderTrack"]) {
+  background-color:#445464 !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ [class*="gamepaddialog_On"] [class*="gamepaddialog_ToggleRail"],
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([role="switch"][aria-checked="true"],[class*="gamepaddialog_Toggle"][class*="gamepaddialog_On"]) {
+  background-color:var(--glm-accent) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ [class*="gamepadslider_SliderTrackActive"] {
+  background:var(--glm-accent) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="networksettings_NetworkItem"],[class*="networksettings_NetworkRow"],
+ [class*="networksettings_NetworkListItem"],[class*="networksettings_ConnectedNetwork"],
+ [class*="networksettings_AvailableNetwork"],[class*="networksettings_WifiNetwork"],
+ [class*="networksettings_NetworkEntry"],[class*="networksettings_Network"],
+ [class*="wifisettings_NetworkItem"],[class*="wifisettings_NetworkRow"],
+ [class*="connectionsettings_Network"],[class*="wirelesssettings_Network"],
+ [class*="gamepadnetwork_Network"]) {
+  background-color:transparent !important;
+  background-image:none !important;
+  border-bottom-color:transparent !important;
+  color:#edf6ff !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="networksettings_NetworkItem"],[class*="networksettings_NetworkRow"],
+ [class*="networksettings_NetworkListItem"],[class*="networksettings_NetworkEntry"],
+ [class*="wifisettings_NetworkItem"],[class*="connectionsettings_Network"]):is(.gpfocus,.gpfocuswithin,:focus-visible) {
+  background-color:var(--glm-panel-hover) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="networksettings_Connected"],[class*="networksettings_CurrentNetwork"],
+ [class*="wifisettings_Connected"],[class*="connectionsettings_Connected"]) {
+  border-left:3px solid #54ceef !important;
+  background-color:transparent !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="networksettings_Icon"],[class*="networksettings_Signal"],
+ [class*="wifisettings_Signal"],[class*="networksettings_Secure"],
+ [class*="networksettings_Lock"]) {
+  color:#92dfff !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([role="listbox"] > [role="option"],[role="list"] > [role="listitem"]) {
+  background:transparent !important;
+  color:#edf6ff !important;
+  border-bottom-color:transparent !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([role="listbox"] > [role="option"],[role="list"] > [role="listitem"]):is(.gpfocus,[aria-selected="true"],:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog"]
+ :is([class*="gamepaddropdown_DropDownMenu"],[class*="gamepadpagedsettings_Popover"]) {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border-color:var(--glm-border) !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog"]
+ :is([class*="gamepaddropdown_DropDownMenuItem"],[role="option"]):is(.gpfocus,[aria-selected="true"]) {
+  background:var(--glm-panel-hover) !important;
+  color:#f5fbff !important;
+}
+.BasicUI[data-glm-settings-root] [data-glm-settings-row],
+#GamepadUI_Full_Root[data-glm-settings-root] [data-glm-settings-row] {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  color:#eaf6ff !important;
+}
+.BasicUI[data-glm-settings-root] [data-glm-settings-row-part],
+#GamepadUI_Full_Root[data-glm-settings-root] [data-glm-settings-row-part] {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+}
+.BasicUI[data-glm-settings-root] [data-glm-settings-row]:is(.gpfocus,.gpfocuswithin,:focus-within,:focus-visible),
+#GamepadUI_Full_Root[data-glm-settings-root] [data-glm-settings-row]:is(.gpfocus,.gpfocuswithin,:focus-within,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  border-color:var(--glm-border) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI[data-glm-settings-root] [data-glm-settings-row]:is(.gpfocus,.gpfocuswithin,:focus-within,:focus-visible) [data-glm-settings-row-part],
+#GamepadUI_Full_Root[data-glm-settings-root] [data-glm-settings-row]:is(.gpfocus,.gpfocuswithin,:focus-within,:focus-visible) [data-glm-settings-row-part] {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+}
+.BasicUI[data-glm-settings-root] [data-glm-settings-navitem],
+#GamepadUI_Full_Root[data-glm-settings-root] [data-glm-settings-navitem] {
+  background-color:transparent !important;
+  color:var(--glm-muted) !important;
+}
+.BasicUI[data-glm-settings-root] [data-glm-settings-navitem]:is(.gpfocus,.gpfocuswithin,:focus-within,[aria-selected="true"],[aria-current="page"]),
+#GamepadUI_Full_Root[data-glm-settings-root] [data-glm-settings-navitem]:is(.gpfocus,.gpfocuswithin,:focus-within,[aria-selected="true"],[aria-current="page"]) {
+  background-color:var(--glm-panel-raised) !important;
+  color:var(--glm-text) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+html[data-glm-settings-root] [data-glm-settings-main] {
+  background:var(--glm-bg) !important;
+  background-color:var(--glm-bg) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+}
+html[data-glm-settings-root] [data-glm-settings-sidebar] {
+  background:var(--glm-bg-deep) !important;
+  background-color:var(--glm-bg-deep) !important;
+  background-image:none !important;
+  border-right:1px solid var(--glm-border) !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row] {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  border-color:transparent !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row-part] {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row]:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row]:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within) [data-glm-settings-row-part] {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+}
+html[data-glm-settings-root] [data-glm-settings-navitem] {
+  background:transparent !important;
+  background-color:transparent !important;
+  color:var(--glm-muted) !important;
+}
+html[data-glm-settings-root] [data-glm-settings-navitem]:is(.gpfocus,.gpfocuswithin,:focus-within,[aria-selected="true"],[aria-current="page"]) {
+  background:var(--glm-panel-raised) !important;
+  background-color:var(--glm-panel-raised) !important;
+  color:var(--glm-text) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+html[data-glm-settings-root] :is(.BasicUI,#GamepadUI_Full_Root),
+.BasicUI[data-glm-settings-root],
+#GamepadUI_Full_Root[data-glm-settings-root] {
+  background-color:var(--glm-bg) !important;
+}
+html[data-glm-settings-root] [data-glm-settings-main],
+html[data-glm-settings-root] [data-glm-settings-main] > div {
+  background-color:var(--glm-bg) !important;
+}
+html[data-glm-settings-root] {
+  --glm-settings-sidebar:var(--glm-bg-deep);
+  --glm-settings-canvas:var(--glm-bg);
+  --glm-settings-section:var(--glm-panel);
+  --glm-settings-control:var(--glm-panel-raised);
+  --glm-settings-focus:var(--glm-panel-hover);
+}
+html[data-glm-settings-root] [data-glm-settings-sidebar] {
+  background:var(--glm-settings-sidebar) !important;
+  background-image:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-main],
+html[data-glm-settings-root] [data-glm-settings-main] > :where(div:not([data-glm-settings-row]):not([data-glm-settings-row-part])) {
+  background:var(--glm-settings-canvas) !important;
+  background-image:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row],
+html[data-glm-settings-root] [data-glm-settings-row-part] {
+  background:transparent !important;
+  background-image:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row]:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within),
+html[data-glm-settings-root] [data-glm-settings-row]:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within) [data-glm-settings-row-part] {
+  background:var(--glm-settings-focus) !important;
+}
+html[data-glm-settings-root] :is(
+  [class*="contentmanagement_ContentManagement"],
+  [class*="contentmanagement_AppsGrid"],
+  [class*="contentmanagement_AppList"],
+  [class*="contentmanagement_AppsList"]
+) {
+  background:var(--glm-settings-canvas) !important;
+  background-image:none !important;
+}
+html[data-glm-settings-root] [class*="contentmanagement_InstallFolder"] {
+  background:var(--glm-settings-section) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  border-color:var(--glm-border) !important;
+}
+html[data-glm-settings-root] [class*="contentmanagement_InstallFolder"]:is(
+  .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,[class*="contentmanagement_IsSelected"]
+) {
+  background:var(--glm-settings-control) !important;
+  border-color:var(--glm-accent) !important;
+}
+html[data-glm-settings-root] [class*="contentmanagement_AppBody"] {
+  background:var(--glm-settings-section) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+}
+html[data-glm-settings-root] [class*="contentmanagement_AppBody"]:is(
+  .gpfocus,.gpfocuswithin,:focus-visible,:focus-within
+) {
+  background:var(--glm-settings-focus) !important;
+}
+html[data-glm-settings-root] [class*="contentmanagement_DriveUsageIndicator"] {
+  background-color:var(--glm-settings-section) !important;
+}
+html[data-glm-settings-root] :is(.BasicUI,#GamepadUI_Full_Root)[data-glm-settings-root] {
+  background:var(--glm-bg) !important;
+  background-image:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-main],
+html[data-glm-settings-root] [data-glm-settings-surface] {
+  background:var(--glm-bg) !important;
+  background-color:var(--glm-bg) !important;
+  background-image:none !important;
+  box-shadow:none;
+}
+html[data-glm-settings-root] [data-glm-settings-main]::before,
+html[data-glm-settings-root] [data-glm-settings-surface]::before {
+  background-image:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row]:not(.gpfocus):not(.gpfocuswithin):not(:focus-within):not(:hover),
+html[data-glm-settings-root] [data-glm-settings-row-part] {
+  background:transparent !important;
+  background-image:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row]:where(:not(button):not([role="button"]):not([role="combobox"]):not([role="switch"]):not([role="slider"]):not([class*="gamepaddropdown_"]):not([class*="gamepaddialog_Button"])),
+html[data-glm-settings-root] [data-glm-settings-main] [data-glm-settings-row]:where(:not(button):not([role="button"]):not([role="combobox"]):not([role="switch"]):not([role="slider"]):not([class*="gamepaddropdown_"]):not([class*="gamepaddialog_Button"])) {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row-part]:where(:not([role="button"]):not([role="combobox"]):not([role="switch"]):not([role="slider"]):not([class*="gamepaddropdown_"]):not([class*="gamepaddialog_Toggle"]):not([class*="gamepadslider_"])) {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+}
+html[data-glm-settings-root] .BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepaddialog_Field"],[class*="gamepaddialog_HighlightOnFocus"],
+     [class*="gamepadpagedsettings_SettingsRow"],[class*="gamepadsettings_SettingsRow"],
+     [class*="networksettings_NetworkItem"],[class*="networksettings_NetworkRow"],
+     [class*="networksettings_NetworkListItem"],[class*="networksettings_NetworkEntry"],
+     [class*="networksettings_Connected"],[class*="networksettings_CurrentNetwork"],
+     [class*="wifisettings_NetworkItem"],[class*="wifisettings_NetworkRow"],
+     [class*="connectionsettings_Network"],[class*="wirelesssettings_Network"],
+     [class*="gamepadnetwork_Network"],
+     [role="listbox"] > [role="option"],[role="list"] > [role="listitem"]) {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  border-bottom-color:transparent !important;
+  box-shadow:none !important;
+}
+html[data-glm-settings-root] .BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepadpagedsettings_SectionHeader"],
+     [class*="gamepadpagedsettings_SectionTitle"],
+     [class*="gamepaddialog_SectionHeader"],
+     [class*="gamepaddialog_SectionTitle"]) {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row]:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within),
+html[data-glm-settings-root] .BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepaddialog_Field"],[class*="gamepaddialog_HighlightOnFocus"],
+     [class*="gamepadpagedsettings_SettingsRow"],[class*="gamepadsettings_SettingsRow"],
+     [class*="networksettings_NetworkItem"],[class*="networksettings_NetworkRow"],
+     [class*="networksettings_NetworkListItem"],[class*="networksettings_NetworkEntry"],
+     [class*="networksettings_Connected"],[class*="networksettings_CurrentNetwork"],
+     [class*="wifisettings_NetworkItem"],[class*="connectionsettings_Network"],
+     [role="listbox"] > [role="option"],[role="list"] > [role="listitem"])
+ :is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within,[aria-selected="true"]) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  background-image:none !important;
+  border-color:var(--glm-border) !important;
+  border-radius:6px !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row]:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within)
+ [data-glm-settings-row-part]:not([role="button"]):not([role="combobox"]):not([role="switch"]):not([role="slider"]) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+}
+html[data-glm-settings-root] .BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepaddropdown_DropDownControlButton"],
+     [class*="gamepadpagedsettings_DropDown"],[class*="gamepaddialog_Button"],
+     button.DialogButton,select,input:not([type="checkbox"])) {
+  background:var(--glm-panel-raised) !important;
+  background-color:var(--glm-panel-raised) !important;
+  background-image:none !important;
+  color:#f2f9ff !important;
+  border-color:var(--glm-border) !important;
+  border-radius:6px !important;
+}
+html[data-glm-settings-root] .BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+ :is([class*="gamepaddropdown_DropDownControlButton"],
+     [class*="gamepadpagedsettings_DropDown"],[class*="gamepaddialog_Button"],
+     button.DialogButton,select,input:not([type="checkbox"]))
+ :is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  border-color:var(--glm-accent) !important;
+}
+html[data-glm-settings-root] [data-glm-settings-row]::before,
+html[data-glm-settings-root] [data-glm-settings-row]::after,
+html[data-glm-settings-root] [data-glm-settings-row-part]::before,
+html[data-glm-settings-root] [data-glm-settings-row-part]::after {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+
+/* game-details.css — visual declarations only, original scopes preserved */
+.BasicUI [class*="basicappdetailssectionstyler_AppDetailsRoot"],
+.BasicUI [class*="appdetails_ScrollContainer"],
+.BasicUI [class*="appdetailsoverview_Container"] {
+  background-color:var(--glm-bg) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="appdetailsoverview_BackdropGlass"],
+.BasicUI [class*="appdetailsoverview_ColumnContainer"],
+.BasicUI [class*="appdetailsplaysection_PlayBar"],
+.BasicUI [class*="basicappdetailssectionstyler_PlaySection"] {
+  background:var(--glm-panel) !important;
+  background-image:none !important;
+  border-color:var(--glm-border) !important;
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="appdetailsplaysection_StickyHeader"] {
+  background:var(--glm-panel) !important;
+  box-shadow:none !important;
+}
+.BasicUI [class*="appdetailsplaysection_PlayBarLabel"],
+.BasicUI [class*="appdetailsplaysection_PlayBarDetailLabel"],
+.BasicUI [class*="appdetailsplaysection_LastPlayedInfo"],
+.BasicUI [class*="appdetailsplaysection_PlayBar"] [class*="Label"] {
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="appdetailsplaysection_PlayBar"] [class*="Subtitle"],
+.BasicUI [class*="appdetailsplaysection_PlayBar"] [class*="Description"] {
+  color:var(--glm-muted) !important;
+}
+.BasicUI [class*="basicappdetailssectionstyler_AppActionButton"],
+.BasicUI [class*="appactionbutton_Green"] [class*="appactionbutton_ButtonChild"],
+.BasicUI [class*="appactionbutton_PlayButton"][class*="appactionbutton_ButtonChild"] {
+  background:var(--glm-primary) !important;
+  background-image:none !important;
+  color:var(--glm-primary-ink) !important;
+  border:1px solid var(--glm-accent) !important;
+  border-radius:6px !important;
+}
+.BasicUI [class*="appactionbutton_Green"] [class*="appactionbutton_ButtonText"],
+.BasicUI [class*="appactionbutton_PlayButton"] [class*="appactionbutton_ButtonText"] {
+  color:var(--glm-primary-ink) !important;
+}
+.BasicUI [class*="basicappdetailssectionstyler_AppActionButton"]:is(.gpfocus,.gpfocuswithin,:focus-within),
+.BasicUI [class*="appactionbutton_PlayButton"]:is(.gpfocus,:focus-visible),
+.BasicUI [class*="appactionbutton_Green"] [class*="appactionbutton_ButtonChild"]:is(.gpfocus,:focus-visible) {
+  background:var(--glm-primary) !important;
+  color:var(--glm-primary-ink) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI [class*="appdetailsplaysection_MenuButton"] {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border:1px solid var(--glm-border) !important;
+}
+.BasicUI [class*="appdetailsplaysection_MenuButton"]:is(.gpfocus,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI [class*="appdetailssection_SectionHeader"],
+.BasicUI [class*="appdetailssection_AppDetailsSectionContainer"],
+.BasicUI [class*="appdetailssection_RightColumnSection"] {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border-color:var(--glm-border) !important;
+}
+.BasicUI [class*="appdetailssection_Highlight"],
+.BasicUI [class*="appdetailscommunityfeed_CommunityItem"],
+.BasicUI [class*="appdetailscommunityfeed_ActivityFeed"],
+.BasicUI [class*="appdetailsactivitysection_ActivityFeedContainer"],
+.BasicUI [class*="appactivityday_Event"],
+.BasicUI [class*="appactivityday_EventBody"],
+.BasicUI [class*="apppartnereventspage_PartnerEvent"] {
+  background:var(--glm-panel) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  border-color:var(--glm-border) !important;
+}
+.BasicUI [class*="appdetailsactivitysection_NoActivity"],
+.BasicUI [class*="appdetailsactivitysection_Loading"],
+.BasicUI [class*="appdetailscommunityfeed_AddToFeed"],
+.BasicUI [class*="appdetailscommunityfeed_Preview"],
+.BasicUI [class*="appdetailscommunityfeed_HeaderStyles"],
+.BasicUI [class*="appactivityday_EventBody"] [class*="Event"] {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="appdetails"] [role="tab"],
+.BasicUI [class*="appdetails"] [class*="TabButton"] {
+  background:transparent !important;
+  color:var(--glm-muted) !important;
+  border-bottom-color:transparent !important;
+}
+.BasicUI [class*="appdetails"] [role="tab"]:is([aria-selected="true"],.gpfocus),
+.BasicUI [class*="appdetails"] [class*="TabButton"]:is(.gpfocus,.gpfocuswithin) {
+  color:#f2faff !important;
+  background:var(--glm-panel-hover) !important;
+  border-bottom-color:var(--glm-accent) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI [class*="appdetailsprimarylinkssection_LinksSection"],
+.BasicUI [class*="appdetailsgameinfopanel_DeckVerifiedInfo"],
+.BasicUI [class*="basicappdetailssectionstyler_DeckVerifiedFeedback"],
+.BasicUI [class*="appdetailsachievementssection_AchievementCarouselItem"],
+.BasicUI [class*="spotlightgameplaysummary_SummaryCarouselContainer"],
+.BasicUI [class*="appdetailsdlcsection_Item"] {
+  background:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border-color:var(--glm-border) !important;
+}
+.BasicUI [class*="appdetails"] [class*="SectionHeader"],
+.BasicUI [class*="appdetails"] [class*="Title"],
+.BasicUI [class*="appdetails"] [class*="Label"] {
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="appdetails"] [class*="Description"] {
+  color:var(--glm-muted) !important;
+}
+
+/* game-details-extras.css — visual declarations only, original scopes preserved */
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailssection_SectionHeader"],[class*="appdetailssection_AppDetailsSectionContainer"],
+ [class*="appdetailssection_Section"],[class*="appdetailssection_Container"],
+ [class*="appdetailsoverview_ColumnContainer"]) {
+  background:var(--glm-bg) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  border-color:var(--glm-border) !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailssection_SectionTab"],[class*="appdetailssection_Tab"],
+ [class*="appdetailssection_SectionButton"],[class*="appdetailssection_Button"],
+ [class*="appdetailssection_SectionHeader"] button) {
+  color:#b8cde1 !important;
+  background-color:transparent !important;
+  border-color:transparent !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailssection_SectionTab"],[class*="appdetailssection_Tab"],
+ [class*="appdetailssection_SectionButton"],[class*="appdetailssection_Button"]):is(.gpfocus,.gpfocuswithin,:focus-visible,[aria-selected="true"]),
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"]) [class*="appdetailssection_Selected"] {
+  background-color:var(--glm-panel-hover) !important;
+  border-color:var(--glm-accent) !important;
+  color:#f3faff !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsactivitysection_Container"],[class*="appdetailsactivitysection_ActivityFeed"],
+ [class*="appdetailsactivitysection_Event"],[class*="appdetailsactivitysection_EmptyState"],
+ [class*="appdetailscommunityfeed_ActivityFeed"],[class*="appdetailscommunityfeed_CommunityItem"],
+ [class*="appactivityday_EventBody"],[class*="appactivityday_Event"],
+ [class*="apppartnereventspage_PartnerEvent"]) {
+  background:var(--glm-panel) !important;
+  background-image:none !important;
+  color:#f0f8ff !important;
+  border-color:var(--glm-border) !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailscommunityfeed_CommunityItem"],[class*="appactivityday_Event"],
+ [class*="appdetailsactivitysection_Event"]):is(.gpfocus,.gpfocuswithin,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  border-color:var(--glm-accent) !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsmediasection_Container"],[class*="appdetailsmediasection_MediaSection"],
+ [class*="appdetailsmediasection_Media"],[class*="appdetailsmedialibrary_Container"],
+ [class*="appdetailsmedialibrary_MediaSection"],
+ [class*="appdetailssection_MediaSection"],[class*="appdetailsmedialibrary_NoMedia"],
+ [class*="appdetailssection_EmptyState"],[class*="appdetailscommunityfeed_AddToFeed"]) {
+  background:var(--glm-panel) !important;
+  background-image:none !important;
+  color:#e5f2ff !important;
+  border:1px solid var(--glm-border) !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsmediasection_MediaButton"],[class*="appdetailsmedialibrary_MediaLibraryButton"],
+ [class*="appdetailsmediasection_ViewMedia"],[class*="appdetailsmedialibrary_OpenMedia"],
+ [class*="appdetailssection_ViewAllButton"],[class*="appdetailssection_SectionActionButton"]) {
+  background:var(--glm-panel) !important;
+  color:#ebf8ff !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsmediasection_MediaButton"],[class*="appdetailsmedialibrary_MediaLibraryButton"],
+ [class*="appdetailsmediasection_ViewMedia"],[class*="appdetailsmedialibrary_OpenMedia"],
+ [class*="appdetailssection_ViewAllButton"]):is(.gpfocus,.gpfocuswithin,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsnotessection_Container"],[class*="appdetailsnotessection_NotesSection"],
+ [class*="appdetailsnotessection_Note"],[class*="appdetailsnotessection_Notes"],
+ [class*="appdetailsnotessection_NoteLink"],[class*="appdetailsnotessection_NoteList"],
+ [class*="appdetailsnotessection_EmptyState"],[class*="appdetailsnotessection_Editor"]) {
+  background:var(--glm-panel) !important;
+  background-image:none !important;
+  border-color:var(--glm-border) !important;
+  color:#eef8ff !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsnotessection_AddNote"],[class*="appdetailsnotessection_Edit"],
+ [class*="appdetailsnotessection_NoteButton"],[class*="appdetailsnotessection_NoteLink"]):is(.gpfocus,.gpfocuswithin,:focus-visible) {
+  background-color:var(--glm-panel-hover) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsnotessection_NoteText"],[class*="appdetailsnotessection_Description"],
+ [class*="appdetailsnotessection_NoteBody"]) {
+  color:#bcd1e8 !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsplaysection_MenuButton"],[class*="appdetailsplaysection_OptionsButton"],
+ [class*="appdetailsplaysection_ControllerButton"],[class*="appdetailsplaysection_SettingsButton"],
+ [class*="appdetailsplaysection_MoreButton"],[class*="appdetailsplaysection_ActionButton"],
+ [class*="appdetailsoverview_InfoButton"],[class*="appdetailsgameinfopanel_InfoButton"],
+ [class*="appdetailsprimarylinkssection_LinkButton"]) {
+  background:var(--glm-panel) !important;
+  color:#d9f1ff !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsplaysection_MenuButton"],[class*="appdetailsplaysection_OptionsButton"],
+ [class*="appdetailsplaysection_ControllerButton"],[class*="appdetailsplaysection_SettingsButton"],
+ [class*="appdetailsplaysection_MoreButton"],[class*="appdetailsprimarylinkssection_LinkButton"]):is(.gpfocus,.gpfocuswithin,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  border-color:var(--glm-accent) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsgameinfopanel_Badge"],[class*="appdetailsgameinfopanel_Tag"],
+ [class*="appdetailsplaysection_Stat"],[class*="appdetailsoverview_StatusBadge"],
+ [class*="appdetailsgameinfopanel_CompatBadge"],[class*="appdetailsprimarylinkssection_Badge"],
+ [class*="appdetailsachievementssection_AchievementCount"]) {
+  background-color:var(--glm-panel) !important;
+  border:1px solid var(--glm-border) !important;
+  color:#ccecff !important;
+  border-radius:6px !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsplaysection_PlayBar"],[class*="appdetailsplaysection_PlayBarInfo"],
+ [class*="appdetailsplaysection_Stats"],[class*="appdetailsoverview_Stats"],
+ [class*="appdetailsoverview_MetadataBar"]) {
+  background-color:var(--glm-panel) !important;
+  background-image:none !important;
+  border-color:var(--glm-border) !important;
+  color:#f2f8ff !important;
+}
+.BasicUI :is([class*="appdetails_Container"],[class*="appdetails_ScrollContainer"],[class*="basicappdetailssectionstyler_AppDetailsRoot"])
+ :is([class*="appdetailsplaysection_StatLabel"],[class*="appdetailsplaysection_LastPlayedLabel"],
+ [class*="appdetailsoverview_StatLabel"]) {
+  color:#a8c9e2 !important;
+}
+
+/* game-details-midnight.css — visual declarations only, original scopes preserved */
+.BasicUI :is([class*="appdetails_Container"],
+  [class*="basicappdetailssectionstyler_AppDetailsRoot"]) {
+  background-color:var(--glm-bg) !important;
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="sharedappdetailsheader_TopGradient"] {
+  background:linear-gradient(90deg,rgba(2,8,21,.84) 0%,
+    rgba(3,15,30,.40) 37%,rgba(2,8,21,0) 75%) !important;
+}
+.BasicUI [class*="sharedappdetailsheader_TitleSection"] {
+  background:transparent !important;
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="basicappdetailssectionstyler_PlaySection"],
+.BasicUI [class*="appdetailsplaysection_PlayBar"] {
+  background:var(--glm-panel) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+  box-shadow:none !important;
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="appdetailsplaysection_StickyHeader"] {
+  background:var(--glm-panel) !important;
+  border-bottom:1px solid var(--glm-border) !important;
+}
+.BasicUI [class*="appdetailsplaysection_LastPlayed"],
+.BasicUI [class*="appdetailsplaysection_Playtime"],
+.BasicUI [class*="appdetailsplaysection_PlayBarDetailLabel"] {
+  color:#eaf6ff !important;
+}
+.BasicUI [class*="appdetailsplaysection_PlayBarLabel"] {
+  color:#a8c8e1 !important;
+}
+.BasicUI [class*="appactionbutton_Green"]
+  [class*="appactionbutton_ButtonChild"],
+.BasicUI [class*="appactionbutton_PlayButtonContainer"]
+  [class*="appactionbutton_Green"] {
+  background:var(--glm-primary) !important;
+  color:var(--glm-primary-ink) !important;
+  border:1px solid var(--glm-accent) !important;
+  border-radius:6px !important;
+  box-shadow:none !important;
+}
+.BasicUI [class*="appactionbutton_Green"]
+  [class*="appactionbutton_ButtonText"] {
+  color:var(--glm-primary-ink) !important;
+}
+.BasicUI [class*="appactionbutton_Green"]:is(.gpfocus,.gpfocuswithin,:focus-visible)
+  [class*="appactionbutton_ButtonChild"],
+.BasicUI [class*="appactionbutton_Green"]
+  [class*="appactionbutton_ButtonChild"]:is(.gpfocus,:focus-visible) {
+  outline:2px solid var(--glm-focus) !important;
+  box-shadow:none !important;
+}
+.BasicUI [class*="appdetailsplaysection_MenuButton"],
+.BasicUI [class*="appdetailsplaysection_ControllerConfigButton"] {
+  background:var(--glm-panel) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+  color:#e6f8ff !important;
+}
+.BasicUI [class*="appdetailsplaysection_MenuButton"]:is(
+  .gpfocus,.gpfocuswithin,:focus-visible),
+.BasicUI [class*="appdetailsplaysection_ControllerConfigButton"]:is(
+  .gpfocus,.gpfocuswithin,:focus-visible) {
+  outline:2px solid var(--glm-focus) !important;
+  background:var(--glm-panel-hover) !important;
+  box-shadow:none !important;
+}
+.BasicUI [class*="appdetailsplaysection_CloudStatusRow"] {
+  background:transparent !important;
+  color:#b9d2e6 !important;
+  border-color:var(--glm-border) !important;
+}
+.BasicUI [class*="appdetailsplaysection_CloudStatusLabel"] {
+  color:#cbddea !important;
+}
+.BasicUI [class*="appdetailssection_AppDetailsSectionContainer"],
+.BasicUI [class*="appdetailssection_Highlight"] {
+  background:var(--glm-panel) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="appdetailsactivitysection_ActivityFeedContainer"] {
+  background:var(--glm-panel) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+  color:#e8f3ff !important;
+}
+.BasicUI [class*="appdetailscommunityfeed_CommunityItem"],
+.BasicUI [class*="appactivityday_Event"],
+.BasicUI [class*="appactivityday_EventBody"] {
+  background:var(--glm-panel) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+  color:#ebf6ff !important;
+}
+.BasicUI [class*="appdetailscommunityfeed_CommunityItem"]:is(
+  .gpfocus,.gpfocuswithin,:focus-visible),
+.BasicUI [class*="appactivityday_Event"]:is(
+  .gpfocus,.gpfocuswithin,:focus-visible) {
+  outline:2px solid var(--glm-focus) !important;
+  box-shadow:none !important;
+}
+.BasicUI [class*="appdetails_Container"]
+  [class*="posttextentry_PostTextEntryArea"] {
+  background:var(--glm-panel) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+  color:var(--glm-text) !important;
+}
+.BasicUI [class*="appdetails_Container"] [role="tab"] {
+  background:var(--glm-panel) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+  color:#c5d7e9 !important;
+}
+.BasicUI [class*="appdetails_Container"] [role="tab"]:is(
+  [aria-selected="true"],.gpfocus,.gpfocuswithin,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  border-color:var(--glm-accent) !important;
+  color:#f3fbff !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.BasicUI #hltb-for-deck :is(.hltb-info,.hltb-info-absolute) {
+  background:var(--glm-panel) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+  color:var(--glm-text) !important;
+}
+.BasicUI #hltb-for-deck .hltb-gametime {
+  color:#f3faff !important;
+}
+.BasicUI #hltb-for-deck .hltb-label {
+  color:#b6d0e4 !important;
+}
+.BasicUI #hltb-for-deck .hltb-details-btn {
+  color:#82efff !important;
+  border:1px solid var(--glm-accent) !important;
+  background:var(--glm-panel) !important;
+  border-radius:6px !important;
+}
+.BasicUI #hltb-for-deck .hltb-details-btn:is(.gpfocus,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  outline:2px solid var(--glm-focus) !important;
+  box-shadow:none !important;
+}
+
+/* downloads.css — visual declarations only, original scopes preserved */
+.downloads_DownloadsPage_1bq4x,
+.downloadgraph_GraphAndStats_3KDkL,
+.downloads_ItemListWrapper_1l0Lm,
+.downloads_ItemListScrollWrapper_Z6wLC {
+  background:var(--glm-bg-deep) !important;
+  color:var(--glm-text) !important;
+}
+.downloads_SectionItem_1VNuY {
+  background:var(--glm-panel) !important;
+  border:1px solid var(--glm-border) !important;
+  border-radius:6px !important;
+}
+.downloads_SectionItemWrapper_21P7c.gpfocus .downloads_SectionItem_1VNuY {
+  background:var(--glm-panel-hover) !important;
+  border-color:var(--glm-accent) !important;
+  box-shadow:inset 0 0 0 2px var(--glm-focus) !important;
+}
+.downloads_Name_35eOQ,
+.downloads_Title_TK9wv,
+.downloadgraph_Figure_eXF8x,
+.downloadgraph_Status_3BdWq,
+.downloadgraph_LegendText_1iulC {
+  color:var(--glm-text) !important;
+}
+.downloads_ProgressDetails_sv3ZH,
+.downloads_Count_1CGnw,
+.downloads_SectionItemStatus_1Sygg {
+  color:var(--glm-muted) !important;
+}
+.downloads_Button_3oavR.DialogButton:enabled {
+  background:var(--glm-panel-hover) !important;
+  color:var(--glm-text) !important;
+  border:1px solid var(--glm-border) !important;
+}
+.downloads_Button_3oavR.DialogButton:enabled.gpfocus {
+  background:var(--glm-primary) !important;
+  color:var(--glm-primary-ink) !important;
+}
+
+/* settings-special.css — visual declarations only, original scopes preserved */
+html[data-glm-settings-root] [data-glm-settings-main]
+  [data-glm-settings-special-row]:not(.gpfocus):not(.gpfocuswithin):not(:focus-within):not(:focus-visible) {
+  background:var(--glm-panel) !important;
+  background-color:var(--glm-panel) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  outline:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-main]
+  [data-glm-settings-special-row] [data-glm-settings-special-part] {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-main]
+  [data-glm-settings-special-row]:is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+    [aria-selected="true"],[aria-checked="true"]) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  outline:none !important;
+}
+html[data-glm-settings-root] [data-glm-settings-main]
+  [data-glm-settings-special-row]:is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within)
+  [data-glm-settings-special-part] {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddialog_Field"]:is(
+    [role="radio"],
+    [role="button"][class*="gamepaddialog_Clickable"]):not(:has(
+      [role="switch"],[role="checkbox"],[role="slider"],
+      [class*="gamepaddialog_Toggle"],[class*="gamepadslider_"],
+      input,select,textarea)) {
+  background-color:var(--glm-panel) !important;
+  background-image:none !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  [class*="gamepaddialog_Field"]:is(
+    [role="radio"],
+    [role="button"][class*="gamepaddialog_Clickable"]):not(:has(
+      [role="switch"],[role="checkbox"],[role="slider"],
+      [class*="gamepaddialog_Toggle"],[class*="gamepadslider_"],
+      input,select,textarea)):is(
+      .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+      [aria-selected="true"],[aria-checked="true"]) {
+  background-color:var(--glm-panel-hover) !important;
+  outline:none !important;
+  box-shadow:none !important;
+  border-color:transparent !important;
+}
+
+/* settings-focus.css — visual declarations only, original scopes preserved */
+html[data-glm-settings-root] [data-glm-settings-row]:is(
+  .gpfocus,.gpfocuswithin,:focus-visible,:focus-within),
+html[data-glm-settings-root] [data-glm-settings-row]:is(
+  .gpfocus,.gpfocuswithin,:focus-visible,:focus-within)
+  [data-glm-settings-row-part] {
+  outline:none !important;
+  box-shadow:none !important;
+  border-color:transparent !important;
+}
+html[data-glm-settings-root] [data-glm-settings-navitem]:is(
+  .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+  [aria-selected="true"],[aria-current="page"]) {
+  outline:none !important;
+  box-shadow:none !important;
+  border-color:transparent !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  :is([class*="gamepaddialog_Field"],
+      [class*="gamepaddialog_HighlightOnFocus"],
+      [class*="gamepadpagedsettings_SettingsRow"],
+      [class*="gamepadsettings_SettingsRow"],
+      [class*="networksettings_NetworkItem"],
+      [class*="networksettings_NetworkRow"],
+      [class*="networksettings_NetworkListItem"],
+      [class*="networksettings_NetworkEntry"],
+      [class*="wifisettings_NetworkItem"],
+      [class*="wifisettings_NetworkRow"],
+      [class*="connectionsettings_Network"],
+      [role="listbox"] > [role="option"],
+      [role="list"] > [role="listitem"]):is(
+        .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+        [aria-selected="true"]) {
+  outline:none !important;
+  box-shadow:none !important;
+  border-color:transparent !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageListItem"]:is(
+  .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+  [aria-selected="true"],[class*="gamepadpagedsettings_Active"]) {
+  outline:none !important;
+  box-shadow:none !important;
+  border-color:transparent !important;
+}
+.BasicUI [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"]
+  :is([class*="gamepaddropdown_DropDownControlButton"],
+      [class*="gamepadpagedsettings_DropDown"],
+      [class*="gamepaddialog_Button"],
+      button.DialogButton,select):is(
+        .gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  outline:none !important;
+  box-shadow:none !important;
+  border-color:transparent !important;
+}
+html[data-glm-settings-root]
+  :is([class*="contentmanagement_InstallFolder"],
+      [class*="contentmanagement_AppBody"]):is(
+        .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+        [class*="contentmanagement_IsSelected"]) {
+  outline:none !important;
+  box-shadow:none !important;
+  border-color:transparent !important;
+}
+
+/* decky-settings.css — visual declarations only, original scopes preserved */
+html[data-glm-decky-settings] .BasicUI :is(
+  [class*="gamepadpagedsettings_PagedSettingsDialog_PageContent"],
+  .DialogBody,.DialogControlsSection) {
+  background:var(--glm-bg) !important;
+  background-color:var(--glm-bg) !important;
+  color:var(--glm-text) !important;
+}
+html[data-glm-decky-settings] .BasicUI
+  [class*="gamepadpagedsettings_PagedSettingsDialog_PageListColumn"] {
+  background:var(--glm-bg-deep) !important;
+  background-color:var(--glm-bg-deep) !important;
+}
+html[data-glm-decky-settings] .BasicUI
+  [class*="gamepadpagedsettings_PagedSettingsDialog_PageListItem"] {
+  color:var(--glm-muted) !important;
+  background:transparent !important;
+  background-color:transparent !important;
+  outline:none !important;
+  box-shadow:none !important;
+}
+html[data-glm-decky-settings] .BasicUI
+  [class*="gamepadpagedsettings_PagedSettingsDialog_PageListItem"]:is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+    [aria-selected="true"],[aria-current="page"],
+    [class*="gamepadpagedsettings_Active"]) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  color:var(--glm-text) !important;
+  border-color:transparent !important;
+  outline:none !important;
+  box-shadow:none !important;
+}
+html[data-glm-decky-settings] .BasicUI
+  :is([class*="gamepaddialog_Field_"],[class~="gamepaddialog_Field"]) {
+  background:var(--glm-panel) !important;
+  background-color:var(--glm-panel) !important;
+  color:var(--glm-text) !important;
+  border-color:transparent !important;
+  outline:none !important;
+  box-shadow:none !important;
+}
+html[data-glm-decky-settings] .BasicUI
+  :is([class*="gamepaddialog_Field_"],[class~="gamepaddialog_Field"]):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+    [aria-selected="true"],[aria-checked="true"]) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  color:var(--glm-text) !important;
+  border-color:transparent !important;
+  outline:none !important;
+  box-shadow:none !important;
+}
+html[data-glm-decky-settings] .BasicUI
+  :is(button.DialogButton,[class*="gamepaddialog_Button_"],
+      [class*="gamepaddropdown_DropDownControlButton_"]) {
+  background:var(--glm-panel-raised) !important;
+  background-color:var(--glm-panel-raised) !important;
+  color:var(--glm-text) !important;
+  outline:none !important;
+  box-shadow:none !important;
+  border-color:var(--glm-border) !important;
+}
+html[data-glm-decky-settings] .BasicUI
+  :is(button.DialogButton,[class*="gamepaddialog_Button_"],
+      [class*="gamepaddropdown_DropDownControlButton_"]):is(
+        .gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  border-color:transparent !important;
+  outline:none !important;
+  box-shadow:none !important;
+}
+html[data-glm-decky-settings] .BasicUI
+  :is(.DialogControlsSectionHeader,[class*="gamepaddialog_FieldLabel"]) {
+  color:var(--glm-text) !important;
+}
+html[data-glm-decky-settings] .BasicUI
+  :is(.DialogBodyText,[class*="gamepaddialog_FieldDescription"]) {
+  color:var(--glm-muted) !important;
+}
+html:has(.BasicUI .PageListColumn):has(.BasicUI .DialogControlsSection)
+  .BasicUI .Panel:has(> .PageListColumn),
+html:has(.BasicUI .PageListColumn):has(.BasicUI .DialogControlsSection)
+  .BasicUI .PageListColumn {
+  background:var(--glm-bg-deep) !important;
+  background-color:var(--glm-bg-deep) !important;
+  background-image:none !important;
+  color:var(--glm-muted) !important;
+}
+html:has(.BasicUI .PageListColumn):has(.BasicUI .DialogControlsSection)
+  .BasicUI .Panel:has(.DialogControlsSection),
+html:has(.BasicUI .PageListColumn):has(.BasicUI .DialogControlsSection)
+  .BasicUI .Panel:has(.DialogControlsSection) :is(
+    .DialogContent,.DialogContentTransition,.DialogControlsSection) {
+  background:var(--glm-bg) !important;
+  background-color:var(--glm-bg) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+}
+html:has(.BasicUI .PageListColumn):has(.BasicUI .DialogControlsSection)
+  .BasicUI .Panel:has(.DialogControlsSection)
+  .DialogControlsSection :is(
+    [class*="eKmEXJCm_"],[class*="gamepaddialog_Field_"]) {
+  background:var(--glm-panel) !important;
+  background-color:var(--glm-panel) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  outline:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+html:has(.BasicUI .PageListColumn):has(.BasicUI .DialogControlsSection)
+  .BasicUI .Panel:has(.DialogControlsSection)
+  .DialogControlsSection :is(
+    [class*="eKmEXJCm_"],[class*="gamepaddialog_Field_"]):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+    [aria-selected="true"]),
+html:has(.BasicUI .PageListColumn):has(.BasicUI .DialogControlsSection)
+  .BasicUI .Panel:has(.DialogControlsSection)
+  .DialogControlsSection :is(
+    [class*="eKmEXJCm_"],[class*="gamepaddialog_Field_"]):has(
+    .gpfocus,.gpfocuswithin,:focus-visible) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  outline:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+html:has(.BasicUI .PageListColumn):has(.BasicUI .DialogControlsSection)
+  .BasicUI .PageListColumn :is(
+    .gpfocus,.gpfocuswithin,[aria-selected="true"],[aria-current="page"],
+    [class*="Active"],[class*="Selected"]) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  color:var(--glm-text) !important;
+  outline:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+html:has(.BasicUI .PageListColumn):has(.BasicUI .DialogControlsSection)
+  .BasicUI .Panel:has(.DialogControlsSection)
+  :is(button.DialogButton,[class*="gamepaddropdown_DropDownControlButton_"]) {
+  background:var(--glm-panel-raised) !important;
+  background-color:var(--glm-panel-raised) !important;
+  color:var(--glm-text) !important;
+  outline:none !important;
+  box-shadow:none !important;
+}
+html:has(.BasicUI .PageListColumn):has(.BasicUI .DialogControlsSection)
+  .BasicUI .Panel:has(.DialogControlsSection)
+  :is(button.DialogButton,[class*="gamepaddropdown_DropDownControlButton_"]):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  outline:none !important;
+  box-shadow:none !important;
+  border-color:transparent !important;
+}
+
+/* settings-gamepad-focus.css — visual declarations only, original scopes preserved */
+.BasicUI .Panel:has(> .PageListColumn),
+.BasicUI .Panel:has(> .PageListColumn) > .PageListColumn {
+  background:var(--glm-bg-deep) !important;
+  background-color:var(--glm-bg-deep) !important;
+  background-image:none !important;
+}
+.BasicUI .PageListColumn :is(
+  .Panel,.Focusable,[class*="PageListItem"],[role="tab"],[role="button"]):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+    [aria-selected="true"],[aria-current="page"],
+    [class*="Active"],[class*="Selected"]),
+.BasicUI .PageListColumn .Panel:has(> :is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+    [aria-selected="true"],[aria-current="page"])) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  background-image:none !important;
+  color:var(--glm-text) !important;
+  border-color:transparent !important;
+  outline:none !important;
+  box-shadow:none !important;
+}
+.BasicUI .PageListColumn :is(
+  .Panel,.Focusable,[class*="PageListItem"],[role="tab"],[role="button"]):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+    [aria-selected="true"],[aria-current="page"],
+    [class*="Active"],[class*="Selected"])::before,
+.BasicUI .PageListColumn :is(
+  .Panel,.Focusable,[class*="PageListItem"],[role="tab"],[role="button"]):is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within,
+    [aria-selected="true"],[aria-current="page"],
+    [class*="Active"],[class*="Selected"])::after {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  outline:none !important;
+}
+.Panel.Focusable:has(> .PageListColumn),
+.Panel.Focusable:has(> .PageListColumn) > .PageListColumn {
+  background:var(--glm-bg-deep) !important;
+  background-color:var(--glm-bg-deep) !important;
+  background-image:none !important;
+}
+.Panel.Focusable:has(> .PageListColumn)::before,
+.Panel.Focusable:has(> .PageListColumn)::after {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  outline:none !important;
+}
+html:has(.BasicUI .PageListColumn .Panel)
+  .BasicUI .PageListColumn .Panel:is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within):not(:has(
+      .Panel:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within))),
+html:has(.BasicUI .PageListColumn .Panel)
+  .BasicUI .PageListColumn .Panel:has(> :is(
+    .gpfocus,.gpfocuswithin,:focus-visible,:focus-within)):not(:has(
+      .Panel:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within))) {
+  background:var(--glm-panel-hover) !important;
+  background-color:var(--glm-panel-hover) !important;
+  color:var(--glm-text) !important;
+  border-radius:6px !important;
+  outline:2px solid var(--glm-focus) !important;
+  box-shadow:none !important;
+}
