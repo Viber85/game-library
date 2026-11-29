@@ -4,5 +4,5 @@
 - Keep the native controller overview's existing opt-out, verified focus selectors, transparent overlay roots, native actions, and all layout dimensions.
 - Correct the custom header: remove the full-width surface behind the title, use a darker artwork scrim, and give notification, wireless, battery, clock and avatar a compact single surface with consistent alignment and distinct focus.
 - Increment the native CSS revision so old injected styles are refreshed.
-- The new native CSS layers follow the existing scoped fallback styles. No JavaScript navigation handlers or backend game/install functionality changed.
+- The new native paint declarations are merged in-place into the existing scoped styles to retain the original CSS size budget and rule order. No JavaScript navigation handlers or backend game/install functionality changed.
 - Verify on MSI Claw: Home/Library/Details top bar, both native side menus, all Settings pages, Steam Input, Power and volume overlay during gameplay. The 35-point design catalogue is used as a review checklist; native markup/copy and genuinely functional gradients and status colors are not replaced.

@@ -263,6 +263,54 @@ def _manual_collection_snapshot(settings):
 
 
 
+def _clean_midnight_paint(text):
+    """Parse only our checked-in flat CSS paint rules, grouped by original file."""
+    parts = re.split(r"/\* ([a-z-]+\.css) — [^*]*\*/", text)
+    strip_comments = lambda value: re.sub(r"/\*[\s\S]*?\*/", "", value)
+    rules = {}
+    for i in range(1, len(parts), 2):
+        rules[parts[i]] = [
+            (selector.strip(), body)
+            for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", strip_comments(parts[i + 1]))
+        ]
+    return rules
+
+
+def _merge_midnight_paint(source, paint, palette=None):
+    """Replace only declared paint properties in-place; preserve native rule order,
+    selectors, layout declarations, focus pseudo layers and all nonpaint rules.
+    The bundled styles are flat CSS; no arbitrary CSS or user input is parsed.
+    Fail closed if a source selector/declaration no longer matches its paint rule.
+    """
+    source = re.sub(r"/\*[\s\S]*?\*/", "", source)
+    pending = iter(paint)
+    current = next(pending, None)
+
+    def merge(match):
+        nonlocal current
+        selector, body = match.group(1).strip(), match.group(2)
+        if palette is not None and selector == ":root":
+            return palette
+        original = [part.strip() for part in body.split(";") if part.strip()]
+        if current is not None and selector == current[0]:
+            replacement = [part.strip() for part in current[1].split(";") if part.strip()]
+            properties = [part.split(":", 1)[0].strip() for part in replacement]
+            old_properties = [part.split(":", 1)[0].strip() for part in original]
+            if [prop for prop in old_properties if prop in properties] == properties:
+                values = iter(replacement)
+                original = [
+                    next(values) if part.split(":", 1)[0].strip() in properties else part
+                    for part in original
+                ]
+                current = next(pending, None)
+        return selector + "{\n" + ";\n".join(original) + ";\n}\n"
+
+    result = re.sub(r"([^{}]+)\{([^{}]*)\}", merge, source)
+    if current is not None:
+        raise ValueError("Clean Midnight paint rule no longer matches: " + current[0][:160])
+    return result.strip()
+
+
 def _builtin_theme_bundle(theme_id):
     """Only read bundled, fixed theme assets; no user-provided paths or CSS."""
     if theme_id != "midnight":
@@ -277,24 +325,37 @@ def _builtin_theme_bundle(theme_id):
             "settings-special.css", "settings-focus.css",
             "decky-settings.css",
             "settings-gamepad-focus.css",
-            "clean-midnight-common.css", "clean-midnight-main.css",
         ),
         "overlay": (
             "shared.css", "buttons.css", "menus.css", "running-menu.css",
             "steam-input.css", "qam.css", "dialogs.css",
             "volume.css", "power-menu.css",
-            "clean-midnight-common.css", "clean-midnight-overlay.css",
         ),
     }
+    def read_css(filename):
+        path = assets / filename
+        if not path.is_file() or path.is_symlink() or path.stat().st_size > 100_000:
+            raise OSError("Bundled CSS unavailable: " + filename)
+        return path.read_text(encoding="utf-8")
+
+    common_text = read_css("clean-midnight-common.css")
+    palette = re.search(r":root\s*\{[^{}]*\}", common_text)
+    if palette is None:
+        raise ValueError("Clean Midnight palette missing")
+    common = _clean_midnight_paint(common_text)
     result = {}
     for scope, files in scopes.items():
-        chunks = []
-        for filename in files:
-            path = assets / filename
-            if not path.is_file() or path.is_symlink() or path.stat().st_size > 100_000:
-                raise OSError("Bundled CSS unavailable: " + filename)
-            chunks.append(path.read_text(encoding="utf-8"))
+        paint = {**common, **_clean_midnight_paint(read_css("clean-midnight-" + scope + ".css"))}
+        if set(paint) != set(files):
+            raise ValueError("Clean Midnight paint assets do not match the native scope")
+        chunks = [
+            _merge_midnight_paint(read_css(filename), paint[filename],
+                                  palette.group(0) if filename == "shared.css" else None)
+            for filename in files
+        ]
         result[scope] = "\n".join(chunks)
+        if len(result[scope]) >= 100_000:
+            raise ValueError("Native theme exceeds the existing CSS size budget")
     # Native Steam Game Details returns to the pre-Compact layout.
     # Do not ship the retired experimental Compact CSS to Steam CEF.
     return {"id": theme_id, "name": "Midnight", "css": result}

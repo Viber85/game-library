@@ -26,7 +26,7 @@ class NativeSteamScreenThemeTests(unittest.TestCase):
                       bundle["css"]["main"])
         self.assertIn("controllerconfigurator_ControllerConfiguratorMain",
                       bundle["css"]["overlay"])
-        self.assertIn("background:#163a5e", bundle["css"]["overlay"])
+        self.assertIn("background:var(--glm-panel-hover)", bundle["css"]["overlay"])
         self.assertIn("--glm-bg-deep", bundle["css"]["main"])
         self.assertIn("audio_VolumePopin", bundle["css"]["main"])
         self.assertIn("audio_VolumePopin", bundle["css"]["overlay"])
@@ -44,7 +44,7 @@ class NativeSteamScreenThemeTests(unittest.TestCase):
         self.assertIn("data-glm-decky-settings", bundle["css"]["main"])
         self.assertNotIn("data-glm-decky-settings", bundle["css"]["overlay"])
         self.assertIn(".BasicUI .PageListColumn :is(", bundle["css"]["main"])
-        self.assertIn("background:#163a5e !important;", bundle["css"]["main"])
+        self.assertIn("background:var(--glm-panel-hover) !important;", bundle["css"]["main"])
         self.assertNotIn("settings-gamepad-focus", bundle["css"]["overlay"])
 
     def test_bundled_source_files_exist_and_are_small(self):
@@ -57,21 +57,26 @@ class NativeSteamScreenThemeTests(unittest.TestCase):
             self.assertNotIn("display:none", css)
             self.assertNotIn("position:fixed", css)
 
-    def test_clean_midnight_layers_are_last_and_keep_native_scopes(self):
+    def test_clean_midnight_paint_is_merged_without_duplicate_rules(self):
         css = main._builtin_theme_bundle("midnight")["css"]
-        root = main.BASE / "system-theme"
-        common = (root / "clean-midnight-common.css").read_text(encoding="utf-8")
         for scope in ("main", "overlay"):
-            extra = (root / ("clean-midnight-" + scope + ".css")).read_text(encoding="utf-8")
-            self.assertTrue(css[scope].endswith(common + "\n" + extra))
-            self.assertIn("--glm-accent:#74d4f4", common)
-            self.assertIn("--glm-focus:#d8f4ff", common)
-            self.assertIn("background:var(--glm-panel-hover)", extra)
-            self.assertNotIn("pointer-events:", common + extra)
-            self.assertNotIn("display:none", common + extra)
-            self.assertNotIn("position:fixed", common + extra)
-        self.assertNotIn("quickaccessmenu_", (root / "clean-midnight-main.css").read_text(encoding="utf-8"))
-        self.assertNotIn("gamepadpagedsettings_", (root / "clean-midnight-overlay.css").read_text(encoding="utf-8"))
+            self.assertLess(len(css[scope]), 100_000)
+            self.assertEqual(css[scope].count("--glm-accent:#74d4f4"), 1)
+            self.assertIn("--glm-focus:#d8f4ff", css[scope])
+            self.assertIn("background:var(--glm-panel-hover)", css[scope])
+            self.assertNotIn("linear-gradient(140deg,#185488,#083058)", css[scope])
+        self.assertNotIn("quickaccessmenu_", css["main"])
+        self.assertNotIn("gamepadpagedsettings_", css["overlay"])
+
+    def test_paint_merge_preserves_native_geometry_and_rejects_mismatch(self):
+        source = ".native { width:40px; background:#123456 !important; display:flex; }"
+        result = main._merge_midnight_paint(source, [(".native", "background:#10151d !important;")])
+        self.assertIn("width:40px;", result)
+        self.assertIn("display:flex;", result)
+        self.assertIn("background:#10151d !important;", result)
+        self.assertNotIn("#123456", result)
+        with self.assertRaises(ValueError):
+            main._merge_midnight_paint(source, [(".unmatched", "background:#10151d;")])
 
     def test_missing_file_fails_closed_without_unsafe_external_paths(self):
         with self.assertRaises(ValueError):

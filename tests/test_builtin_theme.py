@@ -55,8 +55,8 @@ class BuiltInThemeTests(unittest.TestCase):
         data = asyncio.run(obj.get_builtin_theme("midnight"))
         self.assertTrue(data["ok"], data)
         css = data["css"]
-        self.assertIn("--glm-accent: #4ac1ff", css["main"])
-        self.assertIn("--glm-accent: #4ac1ff", css["overlay"])
+        self.assertIn("--glm-accent:#74d4f4", css["main"])
+        self.assertIn("--glm-accent:#74d4f4", css["overlay"])
         self.assertIn("#MainNavMenuContainer", css["overlay"])
         self.assertIn("#QuickAccess-Menu", css["overlay"])
         self.assertIn("downloads_DownloadsPage", css["main"])
