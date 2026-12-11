@@ -1385,7 +1385,6 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
                       const b=e.detail?.button;
                       if(b===GamepadButton.DIR_LEFT){consume(e);
                         focusRail(railIndex);
-                        if(initialMode!=="library")focusRail(railIndex);
                       }else if(b===GamepadButton.DIR_DOWN){consume(e);focusGrid(0);}
                       else if(b===GamepadButton.DIR_UP){consume(e);headerStatusRef.current?.focus();}
                     }}
