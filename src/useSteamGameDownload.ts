@@ -6,7 +6,7 @@ import {
   type SteamDownloadMetrics
 } from "./steamDownloadMetrics";
 import {
-  readNativeGameStatus,readSteamDownloadItems,resolveGameTransfer,
+  readNativeGameStatus,readSteamDownloadItems,resolveGameTransfer,activeStatusDownload,
   type GameTransfer,type NativeGameStatus
 } from "./steamDownloadProgressCore";
 
@@ -158,4 +158,39 @@ export function useSteamGameDownload(appId:number,nonSteam:boolean):GameDownload
     };
   },[appId,nonSteam]);
   return snapshot.appId===appId?snapshot:{...EMPTY,appId};
+}
+
+/** Status bar observer: independent of selected game and Dashboard renders. */
+export function useActiveSteamDownload(){
+  type Snapshot=ReturnType<typeof activeStatusDownload>;
+  const [snapshot,setSnapshot]=useState<Snapshot>(null);
+  useEffect(()=>{
+    const host=window as unknown as Host;
+    const api=host.SteamClient?.Downloads;
+    let alive=true,items:unknown,overview:unknown,itemsSeen=false,overviewSeen=false;
+    const read=()=>{
+      if(!alive)return;
+      const store=nativeStore(host);
+      const next=activeStatusDownload(itemsSeen?items:getStoreItems(store,0),
+        overviewSeen?overview:getStoreOverview(store));
+      setSnapshot(old=>old?.appId===next?.appId&&old?.percent===next?.percent&&old?.phase===next?.phase?old:next);
+    };
+    const subscriptions:Register[]=[];
+    try{
+      const sub=api?.RegisterForDownloadItems?.((first,second)=>{
+        const data=Array.isArray(second)?second:Array.isArray(first)?first:undefined;
+        if(data!==undefined){items=data;itemsSeen=true;}
+        read();
+      });
+      if(sub)subscriptions.push(sub);
+    }catch{}
+    try{
+      const sub=api?.RegisterForDownloadOverview?.(data=>{overview=data;overviewSeen=true;read();});
+      if(sub)subscriptions.push(sub);
+    }catch{}
+    read();
+    const timer=window.setInterval(read,1000);
+    return ()=>{alive=false;window.clearInterval(timer);for(const sub of subscriptions){try{sub.unregister?.();}catch{}}};
+  },[]);
+  return snapshot;
 }

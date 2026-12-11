@@ -284,7 +284,6 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
   const viewMoreRef = useRef<HTMLDivElement>(null);
   const sortRef = useRef<HTMLDivElement>(null);
   const searchBackRef=useRef<HTMLDivElement>(null);
-  const nativeLibraryRef=useRef<HTMLDivElement>(null);
   const libraryBackRef=useRef<HTMLDivElement>(null);
   const homeActionRefs=useRef<Array<HTMLDivElement|null>>([]);
   const [railIndex, setRailIndex] = useState(0);
@@ -1379,26 +1378,13 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
                 <div><h2>{initialMode==="library"?"Library · "+tab.title:tab.title}</h2>
                   <span>{gridShown.length} games · Midnight Library</span></div>
                 <div className="gl-grid-header-actions">
-                  {initialMode==="library"&&<Focusable
-                    ref={nativeLibraryRef}
-                    className="gl-grid-back gl-native-library" noFocusRing focusClassName="gl-focused"
-                    onActivate={()=>Navigation.Navigate("/library")}
-                    onButtonDown={(e:GamepadEvent)=>{
-                      const b=e.detail?.button;
-                      if(b===GamepadButton.DIR_RIGHT){consume(e);libraryBackRef.current?.focus();}
-                      else if(b===GamepadButton.DIR_LEFT){consume(e);focusRail(railIndex);}
-                      else if(b===GamepadButton.DIR_DOWN){consume(e);focusGrid(0);}
-                      else if(b===GamepadButton.DIR_UP){consume(e);headerStatusRef.current?.focus();}
-                    }}
-                    onOKActionDescription="Open original Steam library">
-                    Steam Library
-                  </Focusable>}
+                  
                   <Focusable ref={libraryBackRef} className="gl-grid-back" noFocusRing focusClassName="gl-focused"
                     onActivate={exitGrid} onCancelButton={exitGrid}
                     onButtonDown={(e:GamepadEvent)=>{
                       const b=e.detail?.button;
                       if(b===GamepadButton.DIR_LEFT){consume(e);
-                        (initialMode==="library"?nativeLibraryRef.current:null)?.focus();
+                        focusRail(railIndex);
                         if(initialMode!=="library")focusRail(railIndex);
                       }else if(b===GamepadButton.DIR_DOWN){consume(e);focusGrid(0);}
                       else if(b===GamepadButton.DIR_UP){consume(e);headerStatusRef.current?.focus();}

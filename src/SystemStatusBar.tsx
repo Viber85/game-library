@@ -8,6 +8,8 @@ import {
   MdWifi, MdWifiOff,
 } from "react-icons/md";
 import { getActiveUserId } from "./steam";
+import {useActiveSteamDownload} from "./useSteamGameDownload";
+import {MdDownload} from "react-icons/md";
 import {readLiveSteamClockPreference} from "./steamClock";
 import {sameDeviceStatus,sameSteamSupplement,type Battery,type DeviceStatus,type SteamSupplement} from "./systemStatusSnapshot";
 
@@ -74,6 +76,8 @@ type Props = {
 };
 
 export function SystemStatusBar({onStatusButtonDown,statusRef}:Props) {
+  const download=useActiveSteamDownload();
+  const [failedDownload,setFailedDownload]=useState<number|null>(null);
   const [time,setTime]=useState<Date>(()=>new Date());
   const [device,setDevice] = useState<DeviceStatus>(NO_DEVICE_STATUS);
   const [steam,setSteam] = useState<SteamSupplement>(()=>readSteamSupplement());
@@ -217,6 +221,17 @@ export function SystemStatusBar({onStatusButtonDown,statusRef}:Props) {
       {steam.unread !== null && steam.unread > 0 &&
         <span className="gl-topbar-unread">{steam.unread > 99 ? "99+" : steam.unread}</span>}
     </Focusable>
+    {download&&<Focusable className="gl-topbar-download" noFocusRing focusClassName="gl-focused"
+      onButtonDown={onStatusButtonDown} onActivate={()=>Navigation.Navigate("/downloads")}
+      onOKActionDescription="Open Steam Downloads"
+      title={"Steam download"+(download.percent===null?"":" · "+download.percent+"%")}
+      aria-label={"Open Steam Downloads"+(download.percent===null?"":", "+download.percent+" percent")}>
+      {failedDownload===download.appId?<MdDownload/>:<img
+        src={"https://cdn.cloudflare.steamstatic.com/steam/apps/"+download.appId+"/library_600x900.jpg"}
+        alt="" onError={()=>setFailedDownload(download.appId)}/>}
+      <span className="gl-topbar-download-track"><span className={download.percent===null?"gl-topbar-download-unknown":""}
+        style={{width:download.percent===null?"35%":download.percent+"%"}}/></span>
+    </Focusable>}
     <Focusable className={"gl-topbar-icon gl-topbar-wifi" +
       (wifi?.connected === false || wifi?.enabled === false ? " gl-status-dim" : "")}
       noFocusRing focusClassName="gl-focused" title={wifiLabel}

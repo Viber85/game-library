@@ -3523,4 +3523,24 @@ html:has(.gl-root.gl-own-status-only) #header {
 .gl-gog-uninstall .gl-gog-dialog-error {flex:0 1 auto;max-height:13vh;overflow:auto;font-size:11px;}
 .gl-gog-uninstall .gl-gog-uninstall-warning {margin:0;}
 .gl-gog-uninstall .gl-gog-dialog-actions {margin-top:0;}
+
+/* .78: Reserve footer clearance without hiding HLTB or shifting the hero. */
+.gl-root .gl-game-details .gl-details-content-block {padding-bottom:clamp(14px,3vh,28px);}
+.gl-root .gl-game-details .gl-details-hltb.gl-details-hltb-strip {margin-top:8px;}
+.gl-root .gl-game-details .gl-details-hltb-strip .gl-details-hltb-cell {min-height:clamp(48px,8vh,64px);padding:5px 6px;}
+.gl-root .gl-game-details .gl-details-intro {grid-template-columns:clamp(145px,19vw,230px) minmax(0,1fr);}
+.gl-root .gl-game-details .gl-details-progress-slot {padding-top:6px;}
+@media(max-height:650px){
+ .gl-root .gl-game-details .gl-details-content-block {padding-bottom:18px;}
+ .gl-root .gl-game-details .gl-details-intro {grid-template-columns:clamp(105px, min(19vw,29vh),200px) minmax(0,1fr);}
+ .gl-root .gl-game-details .gl-details-summary {margin-top:8px;}
+ .gl-root .gl-game-details .gl-details-action-row {margin-top:8px;}
+}
+.gl-root .gl-topbar-status .gl-topbar-download {display:flex;flex-direction:column;justify-content:center;align-items:center;width:32px;height:30px;gap:2px;flex-shrink:0;border-radius:4px;cursor:pointer;box-sizing:border-box;padding:2px;}
+.gl-root .gl-topbar-download img {width:26px;height:21px;object-fit:cover;border-radius:3px;}
+.gl-root .gl-topbar-download svg {width:22px;height:21px;color:#74d4f4;}
+.gl-root .gl-topbar-download-track {width:26px;height:3px;background:#344251;border-radius:2px;overflow:hidden;}
+.gl-root .gl-topbar-download-track>span {display:block;height:100%;background:#74d4f4;}
+.gl-root .gl-topbar-download-track>.gl-topbar-download-unknown {background:repeating-linear-gradient(45deg,#74d4f4 0 2px,#344251 2px 4px);}
+.gl-root .gl-topbar-download:is(.gl-focused,.gpfocus,:focus-visible) {outline:2px solid #d8f4ff!important;outline-offset:0;box-shadow:none!important;}
 `;

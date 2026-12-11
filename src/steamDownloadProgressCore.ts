@@ -131,3 +131,30 @@ export function transferLabel(d:GameTransfer):string{
     default:return "Downloading";
   }
 }
+
+/** One active local transfer, never a paused/queued or remote download. */
+export function activeStatusDownload(items:unknown,overview:unknown):{appId:number;percent:number|null;phase:TransferPhase}|null{
+  const o=record(overview);
+  const local=Array.isArray(items)?items.flatMap(raw=>{
+    const row=record(raw);
+    if(Array.isArray(row?.item_data))return String(row.remote_client_id??"0")==="0"?row.item_data:[];
+    return String(row?.remote_client_id??"0")==="0"?[raw]:[];
+  }):[];
+  const valid=(id:number)=>Number.isInteger(id)&&id>0&&id<0x80000000;
+  const id=Number(o?.update_appid);
+  if(valid(id)){
+    const transfer=readSteamDownloadOverview(overview,id);
+    if(transfer&&transfer.phase!=="paused"&&transfer.phase!=="queued"){
+      const match=readSteamDownloadItems(local,id);
+      if(!match||match.phase!=="paused"&&match.phase!=="queued")
+        return {appId:id,...transfer,percent:transfer.percent??match?.percent??null};
+    }
+  }
+  for(const raw of local){
+    const row=record(raw),appId=Number(row?.appid);
+    if(!valid(appId)||row?.active!==true||row.paused===true||row.completed===true)continue;
+    const transfer=readSteamDownloadItems(local,appId);
+    if(transfer&&transfer.phase==="downloading")return {appId,...transfer};
+  }
+  return null;
+}
