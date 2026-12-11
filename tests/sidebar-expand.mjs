@@ -63,7 +63,7 @@ test("floating library header has native notifications focus, clock and no searc
   assert.match(status,/callable<\[\], DeviceStatus>\("get_system_status"\)/);
   assert.match(status,/onActivate=\{\(\)=>Navigation.Navigate\("\/settings"\)\}/);
   assert.match(status,/onStatusButtonDown/);
-  assert.match(ui,/headerStatusRef\.current\?\.focus\(\)/);
+  assert.match(ui,/focusNativeMenuControl\(headerStatusRef\.current,GamepadButton\.DIR_UP\)/);
   assert.doesNotMatch(status,/Math\.random\(\)/);
 });
 
