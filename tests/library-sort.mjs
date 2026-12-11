@@ -113,7 +113,8 @@ test("Midnight Library link uses its own Decky route, never overrides Steam nati
   assert.match(plugin,/routerHook.addRoute\(LIBRARY_ROUTE,/);
   assert.match(plugin,/routerHook.removeRoute\(LIBRARY_ROUTE\)/);
   assert.doesNotMatch(plugin,/routerHook.addPatch\("\/library"/);
-  assert.match(ui,/Navigation.Navigate\("\/library"\)/);
+  assert.doesNotMatch(ui,/nativeLibraryRef/);
+  assert.match(ui,/Open Steam Library/);
   assert.match(ui,/initialMode==="library"/);
   assert.match(ui,/onCancel=\{mode==="grid"\?exitGrid:undefined\}/);
   assert.match(ui,/SORT_OPTIONS.map/);
