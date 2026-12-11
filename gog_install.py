@@ -327,6 +327,16 @@ def preflight(gog, base, account, product):
         return {"ok": False, "reason": "GOG download preflight failed."}
 
 
+def active_downloads(account):
+    """Only active jobs for this Steam account; no filesystem scans or tokens."""
+    if not isinstance(account, str) or not re.fullmatch(r"[0-9]{1,10}", account):
+        return []
+    with _LOCK:
+        return [{"id": product, "status": state["status"], "percent": state.get("percent")}
+                for (owner, product), state in sorted(_STATES.items())
+                if owner == account and state.get("status") in ("starting", "downloading", "paused")]
+
+
 def snapshot(account, product):
     key = (str(account), str(product))
     with _LOCK:

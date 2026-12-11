@@ -15,6 +15,7 @@ import {
 import { DASHBOARD_CSS } from "./theme";
 import {getMissingSteamArt,subscribeArtworkSettingsChanged} from "./steamGridArtwork";
 import { SystemStatusBar } from "./SystemStatusBar";
+import {GogDownloadNavigation} from "./StatusDownloads";
 import {LibrarySearchToolbar} from "./LibrarySearchToolbar";
 import {searchLibraryGames} from "./librarySearch";
 import {SEARCH_ROUTE,rememberSearchOrigin,searchBackRoute,
@@ -284,7 +285,6 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
   const viewMoreRef = useRef<HTMLDivElement>(null);
   const sortRef = useRef<HTMLDivElement>(null);
   const searchBackRef=useRef<HTMLDivElement>(null);
-  const nativeLibraryRef=useRef<HTMLDivElement>(null);
   const libraryBackRef=useRef<HTMLDivElement>(null);
   const homeActionRefs=useRef<Array<HTMLDivElement|null>>([]);
   const [railIndex, setRailIndex] = useState(0);
@@ -1081,7 +1081,19 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
       cardRef={cardRef}/>;
   };
 
+  const openGogDownload=(id:string)=>{
+    const index=gridShown.findIndex(entry=>entry.store==="gog"&&entry.gog.id===id);
+    if(!gogCatalogEnabled||detailRouteSession||!gogGames.some(g=>g.id===id)){
+      if(armGogDetailsReturn("/library/home",id,Math.max(0,index)))Navigation.Navigate("/library/home");
+      return;
+    }
+    setSteamDetailsGame(null);
+    const entry=gridShown[index];
+    if(entry?.store==="gog")openGogDetails(entry,index);
+    else {clearGogDetailsReturn();setGogDetailsId(id);}
+  };
   return (
+    <GogDownloadNavigation.Provider value={openGogDownload}>
     <div ref={nativeMenuRoot}
       // Steam renders its original #header over custom Decky routes. The
       // Home replacement does not need this: Home already has one header.
@@ -1379,27 +1391,12 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
                 <div><h2>{initialMode==="library"?"Library · "+tab.title:tab.title}</h2>
                   <span>{gridShown.length} games · Midnight Library</span></div>
                 <div className="gl-grid-header-actions">
-                  {initialMode==="library"&&<Focusable
-                    ref={nativeLibraryRef}
-                    className="gl-grid-back gl-native-library" noFocusRing focusClassName="gl-focused"
-                    onActivate={()=>Navigation.Navigate("/library")}
-                    onButtonDown={(e:GamepadEvent)=>{
-                      const b=e.detail?.button;
-                      if(b===GamepadButton.DIR_RIGHT){consume(e);libraryBackRef.current?.focus();}
-                      else if(b===GamepadButton.DIR_LEFT){consume(e);focusRail(railIndex);}
-                      else if(b===GamepadButton.DIR_DOWN){consume(e);focusGrid(0);}
-                      else if(b===GamepadButton.DIR_UP){consume(e);headerStatusRef.current?.focus();}
-                    }}
-                    onOKActionDescription="Open original Steam library">
-                    Steam Library
-                  </Focusable>}
                   <Focusable ref={libraryBackRef} className="gl-grid-back" noFocusRing focusClassName="gl-focused"
                     onActivate={exitGrid} onCancelButton={exitGrid}
                     onButtonDown={(e:GamepadEvent)=>{
                       const b=e.detail?.button;
                       if(b===GamepadButton.DIR_LEFT){consume(e);
-                        (initialMode==="library"?nativeLibraryRef.current:null)?.focus();
-                        if(initialMode!=="library")focusRail(railIndex);
+                        focusRail(railIndex);
                       }else if(b===GamepadButton.DIR_DOWN){consume(e);focusGrid(0);}
                       else if(b===GamepadButton.DIR_UP){consume(e);headerStatusRef.current?.focus();}
                     }}
@@ -1557,5 +1554,6 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
         </>}
       </div>
     </div>
+    </GogDownloadNavigation.Provider>
   );
 }

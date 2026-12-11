@@ -8,6 +8,7 @@ import {
   MdWifi, MdWifiOff,
 } from "react-icons/md";
 import { getActiveUserId } from "./steam";
+import {StatusDownloads} from "./StatusDownloads";
 import {readLiveSteamClockPreference} from "./steamClock";
 import {sameDeviceStatus,sameSteamSupplement,type Battery,type DeviceStatus,type SteamSupplement} from "./systemStatusSnapshot";
 
@@ -217,6 +218,7 @@ export function SystemStatusBar({onStatusButtonDown,statusRef}:Props) {
       {steam.unread !== null && steam.unread > 0 &&
         <span className="gl-topbar-unread">{steam.unread > 99 ? "99+" : steam.unread}</span>}
     </Focusable>
+    <StatusDownloads onButtonDown={onStatusButtonDown}/>
     <Focusable className={"gl-topbar-icon gl-topbar-wifi" +
       (wifi?.connected === false || wifi?.enabled === false ? " gl-status-dim" : "")}
       noFocusRing focusClassName="gl-focused" title={wifiLabel}

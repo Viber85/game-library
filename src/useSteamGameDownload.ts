@@ -53,7 +53,7 @@ const same=(a:GameDownloadSnapshot,b:GameDownloadSnapshot)=>
 // original plugin only read window.downloadsStore, which is not guaranteed
 // to be present in a Decky route. Resolve the verified store once.
 let cachedStore:SteamDownloadsStore|null|undefined;
-function nativeStore(host:Host):SteamDownloadsStore|null{
+export function nativeStore(host:Host):SteamDownloadsStore|null{
   if(host.downloadsStore)return host.downloadsStore;
   if(cachedStore!==undefined)return cachedStore;
   try{

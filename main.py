@@ -710,6 +710,9 @@ class Plugin:
             _load_gog_uninstall().execute, _load_gog_install(), _load_gog(),
             account_id, product_id, token, _load_steam_cancel_cleanup(), _load_nonsteam_size())
 
+    async def get_active_gog_downloads(self, account_id: str):
+        return _load_gog_install().active_downloads(account_id)
+
     async def get_gog_install_status(self, account_id: str, product_id: str):
         return _load_gog_install().snapshot(account_id, product_id)
 

@@ -3523,4 +3523,24 @@ html:has(.gl-root.gl-own-status-only) #header {
 .gl-gog-uninstall .gl-gog-dialog-error {flex:0 1 auto;max-height:13vh;overflow:auto;font-size:11px;}
 .gl-gog-uninstall .gl-gog-uninstall-warning {margin:0;}
 .gl-gog-uninstall .gl-gog-dialog-actions {margin-top:0;}
+
+/* .78: reclaim vertical room above the HLTB strip, preserve scroll fallback. */
+.gl-root .gl-game-details .gl-details-content-block {margin-top:auto;padding-bottom:24px;}
+.gl-root .gl-game-details .gl-details-hltb.gl-details-hltb-strip {margin-top:8px;gap:8px;}
+.gl-root .gl-game-details .gl-details-hltb-strip .gl-details-hltb-cell {min-height:60px;padding:6px;}
+.gl-root .gl-game-details .gl-details-summary {margin-top:10px;}
+.gl-root .gl-game-details .gl-details-action-row {margin-top:9px;}
+@media(max-height:820px) {
+  .gl-root .gl-game-details .gl-details-content-block .gl-details-intro {grid-template-columns:clamp(145px,19vw,225px) minmax(0,1fr);}
+  .gl-root .gl-game-details .gl-details-content-block {padding-bottom:22px;}
+  .gl-root .gl-game-details .gl-details-summary :is(.gl-details-meta-cell,.gl-achievement-card) {min-height:56px;padding:6px 8px;}
+  .gl-root .gl-game-details .gl-details-progress-slot {margin-top:4px;}
+}
+.gl-root .gl-topbar-status .gl-status-download {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;flex:0 0 30px;width:30px;height:32px;padding:2px;box-sizing:border-box;border-radius:4px;cursor:pointer;background:transparent;}
+.gl-status-download-art {width:23px;height:23px;border-radius:3px;overflow:hidden;display:grid;place-items:center;background:#263340;color:#74d4f4;}
+.gl-status-download-art img {width:100%;height:100%;object-fit:cover;}
+.gl-status-download-track {width:23px;height:3px;background:#344251;border-radius:2px;overflow:hidden;}
+.gl-status-download-track > span {display:block;height:100%;background:#74d4f4;}
+.gl-status-download-track.is-paused > span {background:#e5b871;}
+.gl-root .gl-topbar-status .gl-status-download:is(.gl-focused,.gpfocus,:focus-visible) {outline:2px solid #d8f4ff!important;outline-offset:-1px;box-shadow:none!important;}
 `;
