@@ -1241,7 +1241,7 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
                   const b=e.detail?.button;
                   if(b===GamepadButton.DIR_RIGHT){consume(e);searchBackRef.current?.focus();}
                   else if(b===GamepadButton.DIR_LEFT){consume(e);firstSearchFilterRef.current?.focus();}
-                  else if(b===GamepadButton.DIR_UP){consume(e);headerStatusRef.current?.focus();}
+                  else if(b===GamepadButton.DIR_UP){consume(e);focusNativeMenuControl(headerStatusRef.current,GamepadButton.DIR_UP);}
                   else if(b===GamepadButton.DIR_DOWN){consume(e);focusGrid(0);}
                 }}>
                 Sort · {sortLabel(sort)}
@@ -1252,7 +1252,7 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
                 onButtonDown={(e:GamepadEvent)=>{
                   const b=e.detail?.button;
                   if(b===GamepadButton.DIR_LEFT){consume(e);sortRef.current?.focus();}
-                  else if(b===GamepadButton.DIR_UP){consume(e);headerStatusRef.current?.focus();}
+                  else if(b===GamepadButton.DIR_UP){consume(e);focusNativeMenuControl(headerStatusRef.current,GamepadButton.DIR_UP);}
                   else if(b===GamepadButton.DIR_DOWN){consume(e);focusGrid(0);}
                 }}>
                 <MdArrowBack/> Back
@@ -1327,7 +1327,7 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
                 onButtonDown={(e:GamepadEvent) => {
                   if(handleBumper(e))return;
                   const b=e.detail?.button;
-                  if(b===GamepadButton.DIR_UP){consume(e);headerStatusRef.current?.focus();}
+                  if(b===GamepadButton.DIR_UP){consume(e);focusNativeMenuControl(headerStatusRef.current,GamepadButton.DIR_UP);}
                   else if(b===GamepadButton.DIR_DOWN){consume(e);goToGame();}
                   else if(b===GamepadButton.DIR_LEFT){consume(e);index===0?focusRail(0):focusPill(index-1);}
                   else if(b===GamepadButton.DIR_RIGHT){consume(e);index===tabs.length-1?sortRef.current?.focus():focusPill(index+1);}
@@ -1398,7 +1398,7 @@ export function Dashboard({initialMode="home",originRoute,detailRouteSession}:
                       if(b===GamepadButton.DIR_LEFT){consume(e);
                         focusRail(railIndex);
                       }else if(b===GamepadButton.DIR_DOWN){consume(e);focusGrid(0);}
-                      else if(b===GamepadButton.DIR_UP){consume(e);headerStatusRef.current?.focus();}
+                      else if(b===GamepadButton.DIR_UP){consume(e);focusNativeMenuControl(headerStatusRef.current,GamepadButton.DIR_UP);}
                     }}
                     onOKActionDescription={initialMode==="library"?"Return Home":"Back to games"}>
                     <MdArrowBack/> {initialMode==="library"?"Home":"Back to carousel"}

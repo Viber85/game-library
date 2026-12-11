@@ -1,3 +1,4 @@
+import {focusNativeMenuControl} from "./nativeMenuGamepad";
 import {useEffect,useRef,useState} from "react";
 import {Focusable,GamepadButton,type GamepadEvent} from "@decky/ui";
 import {MdCheckCircle,MdExpandLess,MdExpandMore,MdPalette,MdColorLens,MdViewCompact} from "react-icons/md";
@@ -55,7 +56,7 @@ export function AppearancePage({firstRef,onFocusRail,onBack}:Props){
       if(expanded)options.current[0]?.focus();
       else setExpanded(true);
     }else if(b===GamepadButton.DIR_UP){
-      e.preventDefault();e.stopPropagation();statusRef.current?.focus();
+      e.preventDefault();e.stopPropagation();focusNativeMenuControl(statusRef.current,GamepadButton.DIR_UP);
     }
   };
   return <div className="gl-appearance" aria-label="Theme Hub">

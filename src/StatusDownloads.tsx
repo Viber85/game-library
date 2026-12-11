@@ -80,7 +80,7 @@ export function StatusDownloads({onButtonDown}:{onButtonDown:(e:GamepadEvent)=>v
     const overview=(window as any).appStore?.GetAppOverviewByAppID?.(native.id);
     downloads.push({key:"steam-"+native.id,title:overview?.display_name??"Steam download",
       image:"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/"+native.id+"/library_600x900.jpg",
-      phase:native.phase,percent:native.percent,open:()=>Navigation.Navigate("/downloads")});
+      phase:native.phase,percent:native.percent,open:()=>Navigation.Navigate("/library/downloads")});
   }
   if(other){
     const game=art.find(g=>g.id===other.id);

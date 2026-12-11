@@ -11,7 +11,15 @@ test("status downloads: overview fallback, paused retained",()=>{
 });
 test("status navigation routes and library cleanup",()=>{
  const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
- assert.match(read("src/StatusDownloads.tsx"),/Navigation.Navigate\("\/downloads"\)/);
+ assert.match(read("src/StatusDownloads.tsx"),/Navigation.Navigate\("\/library\/downloads"\)/);
  assert.match(read("src/StatusDownloads.tsx"),/get_active_gog_downloads/);
  assert.doesNotMatch(read("src/Dashboard.tsx"),/nativeLibraryRef/);
+});
+
+test("status controls share native directional handling",()=>{
+ const s=readFileSync(new URL("../src/SystemStatusBar.tsx",import.meta.url),"utf8");
+ assert.match(s,/vgp_ondirection/);
+ assert.match(s,/focusNativeMenuControl\(target,button\)/);
+ assert.match(s,/StatusDownloads onButtonDown=\{directionHandler\}/);
+ assert.match(s,/DIR_DOWN\)\{onStatusButtonDown\(event\)/);
 });

@@ -1,6 +1,6 @@
 import { callable } from "@decky/api";
-import { Focusable, Navigation, type GamepadEvent } from "@decky/ui";
-import { useEffect, useState, type Ref } from "react";
+import { Focusable, Navigation, GamepadButton, type GamepadEvent } from "@decky/ui";
+import { useEffect, useRef, useState, type Ref } from "react";
 import {
   MdAccountCircle, MdBattery20, MdBattery50, MdBattery80,
   MdBatteryChargingFull, MdBatteryFull, MdBatteryUnknown,
@@ -8,6 +8,8 @@ import {
   MdWifi, MdWifiOff,
 } from "react-icons/md";
 import { getActiveUserId } from "./steam";
+import {focusNativeMenuControl} from "./nativeMenuGamepad";
+import {matchingGamepadControls} from "./nativeGamepadFocusCore";
 import {StatusDownloads} from "./StatusDownloads";
 import {readLiveSteamClockPreference} from "./steamClock";
 import {sameDeviceStatus,sameSteamSupplement,type Battery,type DeviceStatus,type SteamSupplement} from "./systemStatusSnapshot";
@@ -15,6 +17,7 @@ import {sameDeviceStatus,sameSteamSupplement,type Battery,type DeviceStatus,type
 const readSystemStatus = callable<[], DeviceStatus>("get_system_status");
 const readSteamClockFormat =
   callable<[string],{hour24:boolean|null}>("get_steam_clock_format");
+const STATUS_CONTROLS=".gl-topbar-icon,.gl-topbar-battery,.gl-topbar-avatar,.gl-status-download";
 const NO_DEVICE_STATUS: DeviceStatus = { battery: null, wifi: null, bluetooth: null };
 
 /** Resolve the LOCAL Steam account's real avatar from whichever Steam UI store
@@ -206,10 +209,50 @@ export function SystemStatusBar({onStatusButtonDown,statusRef}:Props) {
     else Navigation.OpenMainMenu();
   };
 
-  return <Focusable className="gl-topbar-status" flow-children="row">
+  const barRef=useRef<HTMLDivElement>(null);
+  const directionHandler=(event:GamepadEvent)=>{
+    const button=event.detail?.button;
+    if(button!==GamepadButton.DIR_LEFT&&button!==GamepadButton.DIR_RIGHT&&
+       button!==GamepadButton.DIR_UP&&button!==GamepadButton.DIR_DOWN){
+      onStatusButtonDown(event);return;
+    }
+    const bar=barRef.current;
+    const source=event.target instanceof Element?event.target.closest<HTMLElement>(STATUS_CONTROLS):null;
+    if(!bar||!source||!bar.contains(source))return;
+    if(button===GamepadButton.DIR_DOWN){onStatusButtonDown(event);return;}
+    event.preventDefault();event.stopPropagation();
+    if(button===GamepadButton.DIR_UP)return; // topmost row
+    const controls=matchingGamepadControls(bar,STATUS_CONTROLS);
+    const index=controls.indexOf(source);
+    if(index<0)return;
+    const target=controls[index+(button===GamepadButton.DIR_LEFT?-1:1)];
+    if(target)focusNativeMenuControl(target,button);
+    else if(button===GamepadButton.DIR_LEFT){
+      const rail=bar.closest(".gl-root")?.querySelector<HTMLElement>(".gl-sidebar .gl-rail-current");
+      if(rail)focusNativeMenuControl(rail,button);
+    }
+  };
+  // Game Mode dispatches this event for both D-pad and left stick.
+  // Capture before the default navigation tree can consume it.
+  useEffect(()=>{
+    const bar=barRef.current;
+    if(!bar)return;
+    const handler=(event:Event)=>{
+      const e=event as unknown as GamepadEvent;
+      const b=e.detail?.button;
+      if(b!==GamepadButton.DIR_LEFT&&b!==GamepadButton.DIR_RIGHT&&
+         b!==GamepadButton.DIR_UP&&b!==GamepadButton.DIR_DOWN)return;
+      if(!(event.target instanceof Element)||!event.target.closest(STATUS_CONTROLS))return;
+      directionHandler(e);
+      if(event.defaultPrevented)event.stopImmediatePropagation();
+    };
+    bar.addEventListener("vgp_ondirection",handler,true);
+    return ()=>bar.removeEventListener("vgp_ondirection",handler,true);
+  });
+  return <Focusable ref={barRef} className="gl-topbar-status" flow-children="row">
     {/* First status control remains the D-pad Up destination from tabs. */}
     <Focusable ref={statusRef} className="gl-topbar-icon gl-topbar-notifications" noFocusRing
-      focusClassName="gl-focused" onButtonDown={onStatusButtonDown}
+      focusClassName="gl-focused" onButtonDown={directionHandler}
       onActivate={()=>Navigation.Navigate("/notifications")}
       onOKActionDescription="Steam notifications" title="Steam notifications"
       aria-label={steam.unread === null ? "Steam notifications" :
@@ -218,13 +261,13 @@ export function SystemStatusBar({onStatusButtonDown,statusRef}:Props) {
       {steam.unread !== null && steam.unread > 0 &&
         <span className="gl-topbar-unread">{steam.unread > 99 ? "99+" : steam.unread}</span>}
     </Focusable>
-    <StatusDownloads onButtonDown={onStatusButtonDown}/>
+    <StatusDownloads onButtonDown={directionHandler}/>
     <Focusable className={"gl-topbar-icon gl-topbar-wifi" +
       (wifi?.connected === false || wifi?.enabled === false ? " gl-status-dim" : "")}
       noFocusRing focusClassName="gl-focused" title={wifiLabel}
       aria-label={wifiLabel} onOKActionDescription="Open Steam network settings"
       onActivate={()=>Navigation.Navigate("/settings")}
-      onButtonDown={onStatusButtonDown}>
+      onButtonDown={directionHandler}>
       {wifi?.connected === false || wifi?.enabled === false ? <MdWifiOff/> : <MdWifi/>}
     </Focusable>
     <Focusable className={"gl-topbar-icon gl-topbar-bluetooth" +
@@ -232,14 +275,14 @@ export function SystemStatusBar({onStatusButtonDown,statusRef}:Props) {
       noFocusRing focusClassName="gl-focused" title={bluetoothLabel}
       aria-label={bluetoothLabel} onOKActionDescription="Open Steam Bluetooth settings"
       onActivate={()=>Navigation.Navigate("/settings/bluetooth")}
-      onButtonDown={onStatusButtonDown}>
+      onButtonDown={directionHandler}>
       {bt?.enabled === false ? <MdBluetoothDisabled/> : <MdBluetooth/>}
     </Focusable>
     <Focusable className="gl-topbar-battery" noFocusRing focusClassName="gl-focused"
       title={batteryLabel} aria-label={batteryLabel}
       onOKActionDescription="Open Steam power settings"
       onActivate={()=>Navigation.Navigate("/settings")}
-      onButtonDown={onStatusButtonDown}>
+      onButtonDown={directionHandler}>
       <span aria-hidden="true" className={"gl-topbar-battery-icon" +
         (battery?.charging ? " gl-battery-charging" : "")}>{batteryIcon(battery)}</span>
       {battery && <span className="gl-topbar-battery-percent">{battery.percent}%</span>}
@@ -259,7 +302,7 @@ export function SystemStatusBar({onStatusButtonDown,statusRef}:Props) {
     <Focusable className="gl-topbar-avatar" noFocusRing focusClassName="gl-focused"
       title="Steam profile" aria-label="Open Steam profile"
       onActivate={profile} onOKActionDescription="Steam profile"
-      onButtonDown={onStatusButtonDown}>
+      onButtonDown={directionHandler}>
       {steam.avatar && steam.avatar!==failedAvatar ?
         <img src={steam.avatar} alt="" referrerPolicy="no-referrer"
           onError={()=>setFailedAvatar(steam.avatar)}/> :
